@@ -2,11 +2,14 @@ import { lazy, Suspense } from 'preact/compat';
 import { useMemo } from 'preact/hooks';
 import { Redirect, Route, Router, Switch } from 'wouter-preact';
 import { createBackupUseCases } from '@/application/usecases/backup';
+import { createProjectUseCases } from '@/application/usecases/projects';
 import { createTaskUseCases } from '@/application/usecases/tasks';
 import { BrowseScreen } from '@/features/browse/BrowseScreen';
 import { ExitPrompt } from '@/features/exit-prompt/ExitPrompt';
 import { GalleryScreen } from '@/features/gallery/GalleryScreen';
 import { InboxScreen } from '@/features/inbox/InboxScreen';
+import { ProjectScreen } from '@/features/project/ProjectScreen';
+import { ProjectEditor } from '@/features/project-editor/ProjectEditor';
 import { TaskEditor } from '@/features/task-editor/TaskEditor';
 import { TodayScreen } from '@/features/today/TodayScreen';
 import { UpcomingScreen } from '@/features/upcoming/UpcomingScreen';
@@ -36,7 +39,8 @@ const routerBase = import.meta.env.BASE_URL.replace(/\/$/, '');
 export function App({ services }: { services: Services }) {
   const tasks = useMemo(() => createTaskUseCases(services), [services]);
   const backup = useMemo(() => createBackupUseCases(services), [services]);
-  const projects = useMemo<Subscribe<Project[]>>(() => (cb) => services.projects.watch({}, cb), [services]);
+  const projects = useMemo(() => createProjectUseCases(services), [services]);
+  const allProjects = useMemo<Subscribe<Project[]>>(() => (cb) => projects.watch({}, cb), [projects]);
   return (
     <Router base={routerBase}>
       <Switch>
@@ -45,7 +49,12 @@ export function App({ services }: { services: Services }) {
         </Route>
         <Route path="/today" component={TodayScreen} />
         <Route path="/upcoming" component={UpcomingScreen} />
-        <Route path="/browse" component={BrowseScreen} />
+        <Route path="/browse">
+          <BrowseScreen projects={projects} />
+        </Route>
+        <Route path="/project/:id">
+          {(params) => <ProjectScreen key={params.id} id={params.id} projects={projects} tasks={tasks} />}
+        </Route>
         <Route path="/settings">
           <Suspense fallback={null}>
             <SettingsScreen
@@ -64,7 +73,8 @@ export function App({ services }: { services: Services }) {
         </Route>
       </Switch>
       {/* Sheets are routes on top of any screen (see useSheetRoute). */}
-      <TaskEditor tasks={tasks} projects={projects} />
+      <TaskEditor tasks={tasks} projects={allProjects} />
+      <ProjectEditor projects={projects} />
       <BottomNav items={tabs} label={t('nav.label')} />
       <ExitPrompt lifecycle={services.lifecycle} />
     </Router>

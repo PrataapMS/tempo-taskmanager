@@ -11,4 +11,10 @@ export {
   Settings as SettingsIcon,
   ChevronRight as ChevronRightIcon,
   ExternalLink as ExternalLinkIcon,
+  EllipsisVertical as MoreIcon,
+  Pause as PauseIcon,
+  Play as ResumeIcon,
+  Archive as ArchiveIcon,
+  ArchiveRestore as UnarchiveIcon,
+  Trash2 as DeleteIcon,
 } from 'lucide-preact';

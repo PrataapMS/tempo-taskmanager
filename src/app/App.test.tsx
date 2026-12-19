@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/preact';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { aTask } from '../../tests/support/builders';
+import { aProject, aTask } from '../../tests/support/builders';
 import { FakeClock } from '../../tests/support/fake-clock';
 import { createMemoryErrorLog, fakeStoragePersistence } from '../../tests/support/fake-platform';
 import {
@@ -94,5 +94,74 @@ describe('Inbox tasks', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Pay rent' }));
     expect(location.search).toBe('?task=t1');
     expect(await screen.findByRole('textbox', { name: 'Title' })).toHaveValue('Pay rent');
+  });
+});
+
+describe('Projects', () => {
+  it('creates a project from Browse and opens it', async () => {
+    history.replaceState(null, '', '/browse');
+    renderApp();
+    expect(await screen.findByRole('region', { name: 'Your projects live here' })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Add project' }));
+    const sheet = screen.getByRole('dialog', { name: 'New project' });
+    fireEvent.input(within(sheet).getByRole('textbox', { name: 'Name' }), { target: { value: 'Home' } });
+    fireEvent.click(within(sheet).getByRole('radio', { name: 'Mint' }));
+    fireEvent.input(within(sheet).getByRole('textbox', { name: /Emoji/ }), { target: { value: '🏠' } });
+    fireEvent.click(within(sheet).getByRole('button', { name: 'Save' }));
+
+    fireEvent.click(await screen.findByRole('link', { name: 'Home' }));
+    expect(await screen.findByRole('heading', { level: 1, name: 'Home' })).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Nothing here yet' })).toBeInTheDocument();
+  });
+
+  it('groups a project’s tasks by priority and adds new tasks to it', async () => {
+    history.replaceState(null, '', '/project/p1');
+    const { projects, tasks } = renderApp();
+    await projects.save(aProject({ id: 'p1', name: 'Work' }));
+    await tasks.save(aTask({ title: 'Ship it', projectId: 'p1', priority: 1 }));
+    await tasks.save(aTask({ title: 'Tidy desk', projectId: 'p1', priority: 4 }));
+    await tasks.save(aTask({ title: 'Elsewhere' }));
+
+    const p1 = await screen.findByRole('region', { name: 'Priority 1' });
+    expect(within(p1).getByRole('button', { name: 'Ship it' })).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Priority 4' })).toBeInTheDocument();
+    expect(screen.queryByText('Elsewhere')).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Add task' }));
+    expect(await screen.findByRole('combobox', { name: 'Project' })).toHaveValue('p1');
+  });
+
+  it('archives a project from its menu and hides it from Browse', async () => {
+    history.replaceState(null, '', '/browse');
+    const { projects } = renderApp();
+    await projects.save(aProject({ id: 'p1', name: 'Garden' }));
+    fireEvent.click(await screen.findByRole('link', { name: 'Garden' }));
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Project options' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Archive' }));
+    expect(await screen.findByRole('button', { name: 'Unarchive' })).toBeInTheDocument();
+    expect(screen.getByText('Archived')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('link', { name: 'Browse' }));
+    expect(await screen.findByRole('region', { name: 'Your projects live here' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('radio', { name: 'Archived' }));
+    expect(await screen.findByRole('link', { name: 'Garden' })).toBeInTheDocument();
+  });
+
+  it('deletes a project with its tasks after a confirm, and returns to Browse', async () => {
+    history.replaceState(null, '', '/browse');
+    const { projects, tasks } = renderApp();
+    await projects.save(aProject({ id: 'p1', name: 'Old' }));
+    await tasks.save(aTask({ id: 't1', title: 'Leftover', projectId: 'p1' }));
+    fireEvent.click(await screen.findByRole('link', { name: 'Old' }));
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Project options' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Delete' }));
+    expect(screen.getByText('Delete this project? Its tasks go with it.')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Delete project' }));
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Browse' })).toBeInTheDocument();
+    expect((await tasks.get('t1'))?.deletedAt).toBeDefined();
   });
 });

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'preact/hooks';
+import { useRoute } from 'wouter-preact';
 import type { TaskDraft, TaskUseCases } from '@/application/usecases/tasks';
 import type { Id, Priority, Project } from '@/domain';
 import { t } from '@/shared/i18n';
@@ -41,7 +42,11 @@ interface TaskFormProps extends TaskEditorProps {
 
 function TaskForm({ id, tasks, projects, onDone }: TaskFormProps) {
   const isNew = id === NEW;
-  const [draft, setDraft] = useState<TaskDraft | 'loading' | 'missing'>(isNew ? emptyDraft : 'loading');
+  // A task added on a project screen starts in that project.
+  const [, onProject] = useRoute<{ id: string }>('/project/:id');
+  const [draft, setDraft] = useState<TaskDraft | 'loading' | 'missing'>(
+    isNew ? { ...emptyDraft, projectId: onProject?.id ?? null } : 'loading',
+  );
   const [error, setError] = useState<string>();
   const [busy, setBusy] = useState(false);
   const allProjects = useWatch(projects, [projects]);
@@ -119,7 +124,7 @@ function TaskForm({ id, tasks, projects, onDone }: TaskFormProps) {
         onInput={(notes) => set({ notes })}
         multiline
       />
-      {/* Projects arrive with #8; until one exists every task is in the Inbox. */}
+      {/* Until a project exists every task is in the Inbox, so the field would offer one choice. */}
       {projectOptions.length > 0 && (
         <SelectField
           label={t('task.field.project')}

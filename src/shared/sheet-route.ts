@@ -1,14 +1,14 @@
 import { useSearchParams } from 'wouter-preact';
 
 /** Search keys of the sheets and dialogs that are routes. Add one per sheet. */
-export type SheetKey = 'task' | 'restore';
+export type SheetKey = 'task' | 'restore' | 'project';
 
 /** The value that opens an editor sheet on a new record. */
 export const NEW = 'new';
 
 const PUSHED = 'tempoSheet';
 
-const sheetKeys: Record<SheetKey, true> = { task: true, restore: true };
+const sheetKeys: Record<SheetKey, true> = { task: true, restore: true, project: true };
 
 /** Whether a URL search string has a sheet open. */
 export function isSheetOpen(search: string) {
