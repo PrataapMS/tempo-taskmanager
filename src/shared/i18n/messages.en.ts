@@ -22,6 +22,7 @@ export const en = {
   'priority.3': 'Priority 3',
   'priority.4': 'Priority 4',
   'progress.value': '{done} of {total} done',
+  'backup.fileType': 'Tempo backup',
 } as const;
 
 export type MessageKey = keyof typeof en;
