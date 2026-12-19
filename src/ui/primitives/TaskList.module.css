@@ -5,3 +5,14 @@
   background: var(--color-surface);
   list-style: none;
 }
+
+/* While a row is dragged: the gap it leaves, and the copy that follows the pointer. */
+.ghost {
+  opacity: 0.4;
+}
+
+.drag {
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+}

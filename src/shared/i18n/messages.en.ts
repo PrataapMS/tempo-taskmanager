@@ -106,6 +106,8 @@ export const en = {
   'task.field.labels': 'Labels',
   'task.error.emptyTitle': 'Give it a name first.',
   'task.missing': 'This task is gone. It may have been deleted.',
+  'task.moveUp': 'Move {title} up',
+  'task.moveDown': 'Move {title} down',
   'subtask.heading': 'Subtasks',
   'subtask.progress': '{done} of {total} subtasks done',
   'subtask.new': 'New subtask',

@@ -103,7 +103,11 @@ export function ProjectScreen({ id, projects, tasks }: ProjectScreenProps) {
             const group = open.filter((task) => task.priority === priority);
             return (
               group.length > 0 && (
-                <ListGroup key={priority} title={t(`priority.${priority}`)}>
+                <ListGroup
+                  key={priority}
+                  title={t(`priority.${priority}`)}
+                  onReorder={(taskId, afterId) => void tasks.move(taskId, afterId)}
+                >
                   {group.map(row)}
                 </ListGroup>
               )

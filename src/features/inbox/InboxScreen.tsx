@@ -75,7 +75,9 @@ export function InboxScreen({ agenda, tasks, footer }: InboxScreenProps) {
         ) : open.length === 0 ? (
           <EmptyState title={t('inbox.empty.title')} body={t('inbox.empty.body')} />
         ) : (
-          <ListGroup title={t('inbox.open')}>{open.map(row)}</ListGroup>
+          <ListGroup title={t('inbox.open')} onReorder={(id, afterId) => void tasks.move(id, afterId)}>
+            {open.map(row)}
+          </ListGroup>
         )}
         {done.length > 0 && (
           <ListGroup

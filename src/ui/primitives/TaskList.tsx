@@ -1,6 +1,9 @@
 import { observeWindowOffset, observeWindowRect, Virtualizer, windowScroll } from '@tanstack/virtual-core';
-import { toChildArray, type ComponentChildren, type VNode } from 'preact';
-import { useLayoutEffect, useReducer, useRef, useState } from 'preact/hooks';
+import { cloneElement, toChildArray, type ComponentChildren, type RefObject, type VNode } from 'preact';
+import { useEffect, useLayoutEffect, useReducer, useRef, useState } from 'preact/hooks';
+import Sortable from 'sortablejs';
+import { afterIdFor, type ReorderHandler } from './reorder';
+import { REORDER_HANDLE } from './TaskRow';
 import styles from './TaskList.module.css';
 
 /** Spec §12: lists are virtualised above this many rows. */
@@ -12,27 +15,104 @@ const OVERSCAN = 10;
 export interface TaskListProps {
   /** TaskRow items. Give each a `key`, so measured heights follow the task when the list reorders. */
   children: ComponentChildren;
+  /**
+   * Makes the rows reorderable: each gets Move up and Move down buttons, and a drag grip where the list
+   * can drag. The row keys are the ids passed back.
+   */
+  onReorder?: ReorderHandler;
 }
 
 /**
  * The `<ul>` of a ListGroup. Renders every row up to VIRTUALISE_ABOVE; beyond that only the rows near
  * the viewport are mounted, in document order, so Tab still walks them in sequence. The page scrolls
  * (not the list), which keeps the tab scroll restoration in `tab-memory` working.
+ *
+ * Dragging works on the plain list only. A dragged row could scroll out of the window and unmount, so
+ * above the threshold the Move buttons are the way to reorder.
  */
-export function TaskList({ children }: TaskListProps) {
+export function TaskList({ children, onReorder }: TaskListProps) {
   const rows = toChildArray(children) as VNode[];
-  return rows.length > VIRTUALISE_ABOVE ? (
-    <WindowedList rows={rows} />
+  const windowed = rows.length > VIRTUALISE_ABOVE;
+  const reorderable = onReorder !== undefined && rows.length > 1;
+  const ids = rows.map((row) => String(row.key));
+
+  const list = useRef<HTMLUListElement>(null);
+  const latest = useRef({ ids, onReorder });
+  latest.current = { ids, onReorder };
+
+  // Moving a row re-inserts its element, which drops focus; put it back on the same button.
+  const refocus = useRef<{ id: string; at: number; button: 'up' | 'down' } | null>(null);
+  useEffect(() => {
+    const pending = refocus.current;
+    if (!pending || ids.indexOf(pending.id) === pending.at) return;
+    refocus.current = null;
+    const index = ids.indexOf(pending.id);
+    const row = windowed
+      ? list.current?.querySelector(`[data-index="${index}"]`)
+      : list.current?.children[index];
+    const buttons = row?.querySelectorAll<HTMLButtonElement>('[data-move]');
+    const wanted = row?.querySelector<HTMLButtonElement>(`[data-move="${pending.button}"]`);
+    (wanted && !wanted.disabled ? wanted : buttons?.[0])?.focus();
+  });
+
+  const draggable = reorderable && !windowed;
+  useEffect(() => {
+    const element = list.current;
+    if (!draggable || !element) return;
+    const sortable = Sortable.create(element, {
+      handle: `[${REORDER_HANDLE}]`,
+      forceFallback: true, // pointer events, the same on mouse, pen and touch
+      fallbackOnBody: true,
+      animation: 150,
+      ghostClass: styles.ghost,
+      fallbackClass: styles.drag,
+      onEnd: ({ item, from, oldIndex, newIndex }) => {
+        if (oldIndex === undefined || newIndex === undefined) return;
+        // Sortable moved the element itself; put it back and let the new order render from the data.
+        item.remove();
+        from.insertBefore(item, from.children[oldIndex] ?? null);
+        if (oldIndex === newIndex) return;
+        const { ids, onReorder } = latest.current;
+        onReorder?.(ids[oldIndex]!, afterIdFor(ids, oldIndex, newIndex));
+      },
+    });
+    return () => sortable.destroy();
+  }, [draggable]);
+
+  const moveRow = (index: number, to: number, button: 'up' | 'down') => () => {
+    refocus.current = { id: ids[index]!, at: index, button };
+    onReorder?.(ids[index]!, afterIdFor(ids, index, to));
+  };
+  const withReorder = (row: VNode, index: number) =>
+    reorderable
+      ? cloneElement(row, {
+          reorder: {
+            draggable,
+            onMoveUp: index > 0 ? moveRow(index, index - 1, 'up') : undefined,
+            onMoveDown: index < rows.length - 1 ? moveRow(index, index + 1, 'down') : undefined,
+          },
+        })
+      : row;
+
+  return windowed ? (
+    <WindowedList rows={rows} decorate={withReorder} listRef={list} />
   ) : (
     // role="list" keeps list semantics in Safari, which drops them with list-style: none.
-    <ul className={styles.list} role="list">
-      {rows}
+    <ul ref={list} className={styles.list} role="list">
+      {rows.map(withReorder)}
     </ul>
   );
 }
 
-function WindowedList({ rows }: { rows: VNode[] }) {
-  const list = useRef<HTMLUListElement>(null);
+function WindowedList({
+  rows,
+  decorate,
+  listRef: list,
+}: {
+  rows: VNode[];
+  decorate: (row: VNode, index: number) => VNode;
+  listRef: RefObject<HTMLUListElement | null>;
+}) {
   const [margin, setMargin] = useState(0);
   const [, redraw] = useReducer((n: number) => n + 1, 0);
   const virtualizer = useRef<Virtualizer<Window, HTMLLIElement> | null>(null);
@@ -81,7 +161,7 @@ function WindowedList({ rows }: { rows: VNode[] }) {
       role="list"
       style={{ paddingTop: `${before}px`, paddingBottom: `${after}px` }}
     >
-      {rows.slice(first, last + 1)}
+      {rows.slice(first, last + 1).map((row, i) => decorate(row, first + i))}
     </ul>
   );
 }

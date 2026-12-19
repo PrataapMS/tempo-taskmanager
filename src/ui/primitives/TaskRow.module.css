@@ -103,3 +103,41 @@ button.main {
   align-items: center;
   gap: var(--space-1);
 }
+
+.reorder {
+  display: flex;
+  flex: none;
+  align-items: center;
+}
+
+.moves {
+  display: flex;
+  flex-direction: column;
+}
+
+.move {
+  display: grid;
+  place-items: center;
+  width: var(--size-tap);
+  height: calc(var(--size-row) / 2);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.move:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.grip {
+  display: grid;
+  place-items: center;
+  width: var(--space-8);
+  height: var(--size-row);
+  color: var(--color-text-muted);
+  cursor: grab;
+  touch-action: none;
+}

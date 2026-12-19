@@ -20,4 +20,7 @@ export {
   Tag as TagIcon,
   ListChecks as SubtasksIcon,
   Flame as StreakIcon,
+  ChevronUp as MoveUpIcon,
+  ChevronDown as MoveDownIcon,
+  GripVertical as DragHandleIcon,
 } from 'lucide-preact';
