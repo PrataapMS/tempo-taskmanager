@@ -1,0 +1,38 @@
+.skeleton {
+  display: block;
+  height: 1rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-raised);
+  animation: pulse 1.2s ease-in-out infinite;
+}
+
+.short {
+  width: 40%;
+}
+
+.circle {
+  flex: none;
+  width: 24px;
+  height: 24px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--size-row);
+  padding-inline: var(--space-3) var(--space-4);
+}
+
+.lines {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
