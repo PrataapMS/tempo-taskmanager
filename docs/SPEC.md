@@ -110,7 +110,7 @@ src/
     ports/          TaskRepository, ProjectRepository, LabelRepository, Notifier,
                     AiProvider, Clock, BackupStore, Haptics
   infrastructure/   adapters: db/ notifications/ ai/ backup/ calendar/ platform/
-  features/         inbox/ today/ upcoming/ browse/ task-editor/ quick-add/
+  features/         inbox/ today/ upcoming/ browse/ project/ task-editor/ project-editor/ quick-add/
                     calendar/ planner/ settings/ reporting/
   ui/               design system: tokens/ theme/ primitives/
   shared/           result type, ids, small utilities
@@ -195,6 +195,7 @@ interface Reminder { id: Id; kind: 'at' | 'before' | 'daily' | 'repeat'; offsetM
 
 - **Floating dates, absolute instants.** A due date is a local calendar date (“Friday”) and does not shift with time zone. Blocks and reminders are epoch milliseconds.
 - **Soft delete only.** Deleting sets `deletedAt`. A nightly job purges tombstones older than 30 days.
+- **A project takes its tasks with it.** Deleting a project soft deletes its tasks in the same step, all with the project's `deletedAt`. Undo restores the project and exactly those tasks; tasks deleted earlier stay deleted. Tasks are never left pointing at a deleted project, and none are moved to the Inbox.
 - **Fractional ordering.** `order` strings let a drag-and-drop reorder write one record, not the whole list.
 - **One write path.** Only repositories write to the database, and every write bumps `updatedAt` and `rev`. The one exception is restoring a backup: the backup repository writes records exactly as they are in the file, so a restore keeps the backup's checksum and Merge can compare `updatedAt` across devices.
 - **No secrets in tasks.** API keys live in the `settings` table and are excluded from backups by default.
@@ -475,6 +476,8 @@ AMOLED mode sets `--color-bg` to pure black. Semantic colours: success `#4ADE9A`
 | Amber | `#FFB938` | `#9A5B00` |
 | Red | `#FF5C5C` | `#D32F2F` |
 
+Project colours reuse the 8 accents by name (`Project.color` is `'violet'`, `'coral'` and so on; tokens `--color-project-<name>`). A project keeps its colour whatever the app accent is, and every project colour passes 3:1 as an icon. `Project.emoji` holds at most one emoji.
+
 Priority colours map to tokens: P1 red, P2 amber, P3 blue, P4 neutral. Colour is never the only signal; priority also shows as a ring thickness and a label for screen readers.
 
 **Typography: big enough to read one-handed**
@@ -509,7 +512,7 @@ Font: Plus Jakarta Sans (variable, open licence), self-hosted and subset so it w
 
 **Component inventory** (each built once, documented in a small in-app gallery route)
 
-Button, IconButton, Fab, Chip, Checkbox (round, priority ring), TaskRow, ListGroup, BottomNav, BottomSheet, Dialog, Snackbar with Undo, TextField, SegmentedControl, DatePicker and TimePicker (custom, finger-friendly), WeekStrip, CalendarGrid, ProgressRing, EmptyState, Skeleton.
+Button, IconButton, Fab, Chip, Checkbox (round, priority ring), TaskRow, ListGroup, BottomNav, BottomSheet, Dialog, Snackbar with Undo, TextField, SegmentedControl, DatePicker and TimePicker (custom, finger-friendly), WeekStrip, CalendarGrid, ProgressRing, EmptyState, Skeleton, ColorPicker, ProjectMark.
 
 ## 10. Screens, navigation and key interactions
 
@@ -520,8 +523,8 @@ The bottom bar keeps the four tabs from the reference screenshots: **Inbox, Toda
 | Inbox | Tasks with no project. Quick add at the bottom. | 1 |
 | Today | Streak and progress ring, overdue group with Reschedule, today’s tasks, empty state. From iteration 4: a “Plan my day” card. | 1 |
 | Upcoming | Week strip, overdue group, tasks by day. A switch in the header chooses List, Day, Week or Month. | 1 (list), 3 (calendar) |
-| Browse | Search, Filters and Labels, Reporting, My Projects with Active, Paused and Archived, Planner entry, Settings. | 1 |
-| Project | Tasks grouped by date or priority, project menu (colour, emoji, pause, archive). | 1 |
+| Browse | Search, Filters and Labels, Reporting, My Projects with Active, Paused and Archived, Planner entry, Settings. Active projects show by default; a switch shows paused or archived ones. Paused and archived projects are also left out of the task editor's project list. | 1 |
+| Project | Tasks grouped by priority (and by date from iteration 2, when due dates arrive), project menu (name, colour, emoji, pause or resume, archive or unarchive, delete). The menu is the project editor sheet (`?project=<id>`); delete asks first. A task added here starts in the project. | 1 |
 | Task editor (sheet) | Title, notes, project, date and time, duration, complexity, priority, labels, reminders, subtasks, Break down button. | 1, grows each iteration |
 | Quick add (sheet) | One line with live chips for what it parsed (date, #project, @label, !priority, duration). | 1 |
 | Filters | Saved queries with a live result list and a query builder. | 2 |

@@ -27,6 +27,9 @@
   button that leaves out API keys; version, licence, source link and third-party licences.
 - Back on a tab with nothing open asks "Exit Tempo?" instead of stepping through earlier tabs.
   Switching tabs no longer adds history entries; Back still closes an open sheet first.
+- Projects with a name, colour and emoji. Browse lists active projects, with a switch for paused and
+  archived ones. The project screen groups tasks by priority, and its menu edits, pauses, archives or
+  deletes the project. Deleting a project deletes its tasks with it.
 - CI: lint, types, layers, unit and end-to-end tests, licence and audit checks, Lighthouse, CodeQL,
   GitHub Pages deploy.
 
