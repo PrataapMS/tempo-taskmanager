@@ -104,10 +104,11 @@ Arrows show who imports whom. An inner layer never imports an outer one.
 src/
   app/              composition root, router, providers, boot
   domain/           pure TS, zero framework imports
-    task/  project/  label/  recurrence/  scheduling/  estimation/  time/
+    task/  project/  label/  ordering/  recurrence/  scheduling/  estimation/  time/
   application/
     usecases/       AddTask, CompleteTask, PlanDay, BreakDownTask, ...
-    ports/          TaskRepository, Notifier, AiProvider, Clock, BackupStore
+    ports/          TaskRepository, ProjectRepository, LabelRepository, Notifier,
+                    AiProvider, Clock, BackupStore
   infrastructure/   adapters: db/ notifications/ ai/ backup/ calendar/ platform/
   features/         inbox/ today/ upcoming/ browse/ task-editor/ quick-add/
                     calendar/ planner/ settings/ reporting/
@@ -120,7 +121,7 @@ tests/  e2e/
 
 | Pattern | Where | Why |
 |---|---|---|
-| Repository | `TaskRepository`, `ProjectRepository` | Swap Dexie for an in-memory fake in tests, or a synced store later. |
+| Repository | `TaskRepository`, `ProjectRepository`, `LabelRepository` | Swap Dexie for an in-memory fake in tests, or a synced store later. |
 | Use-case (application service) | One class or function per user action | Keeps screens thin and logic testable. |
 | Strategy | AI providers, breakdown rules, scheduling scorers | Add behaviour without editing callers. |
 | Adapter | Web vs Capacitor notifier, file backup | Same code runs as PWA and as Android app. |

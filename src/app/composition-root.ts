@@ -1,4 +1,9 @@
-import type { Clock } from '@/application/ports';
+import type { Clock, LabelRepository, ProjectRepository, TaskRepository } from '@/application/ports';
+import {
+  createDexieLabelRepository,
+  createDexieProjectRepository,
+  createDexieTaskRepository,
+} from '@/infrastructure/db/repositories';
 import { TempoDb } from '@/infrastructure/db/tempo-db';
 import {
   requestPersistentStorage,
@@ -10,13 +15,21 @@ import { systemClock } from '@/infrastructure/time/system-clock';
 export interface Services {
   clock: Clock;
   db: TempoDb;
+  tasks: TaskRepository;
+  projects: ProjectRepository;
+  labels: LabelRepository;
   persistence: Promise<PersistenceState>;
 }
 
 export function createServices(overrides: Partial<Services> = {}): Services {
+  const clock = overrides.clock ?? systemClock;
+  const db = overrides.db ?? new TempoDb();
   return {
-    clock: overrides.clock ?? systemClock,
-    db: overrides.db ?? new TempoDb(),
+    clock,
+    db,
+    tasks: overrides.tasks ?? createDexieTaskRepository(db, clock),
+    projects: overrides.projects ?? createDexieProjectRepository(db, clock),
+    labels: overrides.labels ?? createDexieLabelRepository(db, clock),
     persistence: overrides.persistence ?? requestPersistentStorage(),
   };
 }
