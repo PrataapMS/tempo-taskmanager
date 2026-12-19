@@ -1,6 +1,11 @@
 import type { Base, Id } from '../entity';
 
 export type Priority = 1 | 2 | 3 | 4;
+export const PRIORITIES: readonly Priority[] = [1, 2, 3, 4];
+export const DEFAULT_PRIORITY: Priority = 4;
+
+export const isPriority = (value: unknown): value is Priority =>
+  (PRIORITIES as readonly unknown[]).includes(value);
 export type TaskStatus = 'open' | 'done' | 'dropped';
 export type Complexity = 'S' | 'M' | 'L' | 'XL';
 

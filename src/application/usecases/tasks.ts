@@ -3,12 +3,14 @@ import { newId } from '@/shared/ids';
 import { err, ok, type Result } from '@/shared/result';
 import type { Clock, Haptics, TaskQuery, TaskRepository, Unsubscribe } from '../ports';
 
-/** The fields the task editor sets. Labels (#9) and subtasks (#7) are added by their own use-cases. */
+/** The fields the task editor sets. Subtasks (#7) are added by their own use-case. */
 export interface TaskDraft {
   title: string;
   notes?: string;
   projectId: Id | null;
   priority: Priority;
+  /** Ids of labels; none when left out. */
+  labelIds?: Id[];
 }
 
 export type TaskError = 'empty-title' | 'not-found';
@@ -53,6 +55,7 @@ export function createTaskUseCases({ tasks, clock, haptics }: TaskDeps): TaskUse
     const out = { ...changes };
     if (out.title !== undefined) out.title = out.title.trim();
     if (out.notes !== undefined) out.notes = out.notes.trim() || undefined;
+    if (out.labelIds !== undefined) out.labelIds = [...new Set(out.labelIds)];
     return out;
   };
 
@@ -72,7 +75,7 @@ export function createTaskUseCases({ tasks, clock, haptics }: TaskDeps): TaskUse
         title: fields.title,
         notes: fields.notes,
         projectId: fields.projectId,
-        labelIds: [],
+        labelIds: fields.labelIds ?? [],
         priority: fields.priority,
         status: 'open',
         order: await orderAtEnd(fields.projectId),

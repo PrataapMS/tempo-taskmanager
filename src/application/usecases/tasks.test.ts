@@ -37,6 +37,17 @@ describe('task use-cases', () => {
     expect(task.order > 'a5').toBe(true);
   });
 
+  it('sets labels on create and update, without duplicates', async () => {
+    const { uc } = setup();
+    const task = unwrap(
+      await uc.create({ title: 'Buy milk', projectId: null, priority: 3, labelIds: ['a', 'b', 'a'] }),
+    );
+    expect(task.labelIds).toEqual(['a', 'b']);
+    expect(unwrap(await uc.update(task.id, { labelIds: ['c'] })).labelIds).toEqual(['c']);
+    expect(unwrap(await uc.update(task.id, { title: 'Buy oat milk' })).labelIds).toEqual(['c']);
+    expect(unwrap(await uc.update(task.id, { labelIds: [] })).labelIds).toEqual([]);
+  });
+
   it('rejects an empty title on create and update', async () => {
     const existing = aTask();
     const { uc } = setup([existing]);
