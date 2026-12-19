@@ -47,7 +47,7 @@ Iteration 1, in waves. Every issue in a wave can run in parallel, and each wave 
 | ---- | -------------------------------------------------------------------------- | ----------------------- |
 | 1    | done: #2, #5                                                               |                         |
 | 2    | #6 tasks, #14 export and import, #15 settings with #3 theme, #63 flags fix | features, application   |
-| 2b   | #8 projects (after #6, reuses its sheet routes)                            | features                |
+| 2b   | #8 projects, #64 back asks to exit (after #6)                              | features                |
 | 3    | #7 subtasks, #9 labels and priorities, #12 undo, #13 the four screens, #62 | features                |
 | 4    | #10 quick add (needs projects, labels, priorities)                         | domain parser, features |
 | 5    | #17 iteration 1 acceptance gate                                            | tests                   |
@@ -58,6 +58,8 @@ Notes for queued tasks:
   the export and import buttons and the 14-day export reminder to Settings.
 - #7: `TaskQuery` cannot ask for top-level tasks only yet; add it.
 - Sheet and dialog routes: #6 sets the pattern; #8, #12 and #13 reuse it.
+- #64 (user request): tab switches replace history; Back on a tab with nothing open asks "Exit Tempo?"
+  instead of walking tab history. Sheets still push, and Back closes them first.
 - Haptic tick and confetti (spec §9) are not built yet; add them with #6 (complete) or #13.
 - #8: decide what happens to a project's tasks when the project is deleted.
 
@@ -75,6 +77,7 @@ Notes for queued tasks:
 
 Newest first, one line per session.
 
+- 2026-12-19: Filed #64 (Back asks to exit) from a user request; queued after #6.
 - 2026-12-19: #2 design system done. Filed #63. Started #6, #15 with #3, #63.
 - 2026-12-19: #5 repositories done. MIT licence added (#59). Filed #62. Started #14.
 - 2026-12-19: Added this handover process. Started wave 1 (#2, #5).
