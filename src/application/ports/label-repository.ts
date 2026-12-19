@@ -10,6 +10,8 @@ export interface LabelRepository {
   list(q: LabelQuery): Promise<Label[]>; // sorted by name
   save(l: Label): Promise<void>; // bumps updatedAt and rev
   softDelete(id: Id): Promise<void>;
+  /** Hard deletes records soft deleted before `cutoff` (epoch ms); returns how many. */
+  purgeDeletedBefore(cutoff: number): Promise<number>;
   watch(q: LabelQuery, cb: (l: Label[]) => void): Unsubscribe;
 }
 

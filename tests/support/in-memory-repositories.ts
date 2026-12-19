@@ -17,6 +17,7 @@ interface Repository<T, Q> {
   list(q: Q): Promise<T[]>;
   save(row: T): Promise<void>;
   softDelete(id: Id): Promise<void>;
+  purgeDeletedBefore(cutoff: number): Promise<number>;
   watch(q: Q, cb: (rows: T[]) => void): Unsubscribe;
 }
 
@@ -48,6 +49,12 @@ function createInMemoryRepository<T extends Base, Q>(
       const now = clock.now();
       rows.set(id, { ...stored, deletedAt: now, updatedAt: now, rev: stored.rev + 1 });
       notify();
+    },
+    purgeDeletedBefore: async (cutoff) => {
+      const expired = [...rows.values()].filter((r) => r.deletedAt !== undefined && r.deletedAt < cutoff);
+      expired.forEach((r) => rows.delete(r.id));
+      if (expired.length > 0) notify();
+      return expired.length;
     },
     watch: (q, cb) => {
       const emit = () =>

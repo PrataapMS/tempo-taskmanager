@@ -7,12 +7,14 @@ export interface Repository<T, Q> {
   list(q: Q): Promise<T[]>;
   save(row: T): Promise<void>;
   softDelete(id: Id): Promise<void>;
+  purgeDeletedBefore(cutoff: number): Promise<number>;
   watch(q: Q, cb: (rows: T[]) => void): Unsubscribe;
 }
 
 /**
  * The single write path for a table (spec §4): every write bumps `updatedAt` from the clock and
- * `rev` from the stored record, and delete only sets `deletedAt`. `select` runs inside liveQuery,
+ * `rev` from the stored record, and delete only sets `deletedAt`;
+ * only the purge removes a record for good. `select` runs inside liveQuery,
  * so watchers re-run whenever a table it reads changes.
  */
 export function createDexieRepository<T extends Base, Q>(
@@ -35,6 +37,8 @@ export function createDexieRepository<T extends Base, Q>(
         const now = clock.now();
         await table.put({ ...stored, deletedAt: now, updatedAt: now, rev: stored.rev + 1 });
       }),
+    purgeDeletedBefore: (cutoff) =>
+      table.filter((row) => row.deletedAt !== undefined && row.deletedAt < cutoff).delete(),
     watch: (q, cb) => {
       const subscription = liveQuery(() => select(q)).subscribe({
         next: cb,

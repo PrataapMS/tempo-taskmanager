@@ -11,6 +11,8 @@ export interface ProjectRepository {
   list(q: ProjectQuery): Promise<Project[]>; // sorted by order
   save(p: Project): Promise<void>; // bumps updatedAt and rev
   softDelete(id: Id): Promise<void>;
+  /** Hard deletes records soft deleted before `cutoff` (epoch ms); returns how many. */
+  purgeDeletedBefore(cutoff: number): Promise<number>;
   watch(q: ProjectQuery, cb: (p: Project[]) => void): Unsubscribe;
 }
 

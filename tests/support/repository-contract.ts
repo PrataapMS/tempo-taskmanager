@@ -57,6 +57,31 @@ export function repositoryContract(name: string, create: (clock: FakeClock) => R
       expect(await tasks.get('missing')).toBeUndefined();
     });
 
+    it('purges only records deleted before the cutoff, for good', async () => {
+      const { clock, tasks, projects, labels } = setup();
+      const [old, recent, live] = [aTask(), aTask(), aTask()];
+      for (const t of [old, recent, live]) await tasks.save(t);
+      await tasks.softDelete(old.id); // deletedAt 1_000
+      clock.advance(100);
+      await tasks.softDelete(recent.id); // deletedAt 1_100
+
+      expect(await tasks.purgeDeletedBefore(1_100)).toBe(1);
+      expect(await tasks.get(old.id)).toBeUndefined();
+      expect(await tasks.get(recent.id)).toBeDefined();
+      expect(await tasks.get(live.id)).toBeDefined();
+      expect(await tasks.purgeDeletedBefore(1_100)).toBe(0);
+
+      const [p, l] = [aProject(), aLabel()];
+      await projects.save(p);
+      await labels.save(l);
+      await projects.softDelete(p.id);
+      await labels.softDelete(l.id);
+      expect(await projects.purgeDeletedBefore(2_000)).toBe(1);
+      expect(await labels.purgeDeletedBefore(2_000)).toBe(1);
+      expect(await projects.get(p.id)).toBeUndefined();
+      expect(await labels.get(l.id)).toBeUndefined();
+    });
+
     it('restores a deleted record by saving it without deletedAt', async () => {
       const { tasks } = setup();
       const t = aTask();
