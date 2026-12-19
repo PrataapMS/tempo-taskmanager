@@ -108,6 +108,9 @@ export function repositoryContract(name: string, create: (clock: FakeClock) => R
       expect(await titles({ projectId: 'p1' })).toHaveLength(4);
       expect(await titles({ status: 'done' })).toEqual(['done']);
       expect(await titles({ parentId: work.id })).toEqual(['sub']);
+      const topLevel = await titles({ projectId: 'p1', topLevel: true });
+      expect(topLevel).toHaveLength(3);
+      expect(topLevel).not.toContain('sub');
     });
 
     it('filters projects by state and sorts them by order', async () => {

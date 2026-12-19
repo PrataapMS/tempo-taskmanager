@@ -7,6 +7,8 @@ export interface TaskQuery {
   status?: TaskStatus;
   projectId?: Id | null;
   parentId?: Id;
+  /** Only tasks that are not subtasks. */
+  topLevel?: boolean;
   includeDeleted?: boolean;
 }
 
@@ -29,6 +31,7 @@ export const selectTasks = (rows: Task[], q: TaskQuery): Task[] =>
         (q.includeDeleted || t.deletedAt === undefined) &&
         (q.status === undefined || t.status === q.status) &&
         (q.projectId === undefined || t.projectId === q.projectId) &&
-        (q.parentId === undefined || t.parentId === q.parentId),
+        (q.parentId === undefined || t.parentId === q.parentId) &&
+        (!q.topLevel || t.parentId === undefined),
     )
     .sort(compareOrder);

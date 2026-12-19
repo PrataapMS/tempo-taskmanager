@@ -137,4 +137,65 @@ describe('task use-cases', () => {
     });
     expect(seen.map((t) => t.title)).toEqual(['Inbox task']);
   });
+
+  describe('subtasks', () => {
+    it('adds subtasks at the end, in the parent project, one level deep', async () => {
+      const parent = aTask({ projectId: 'p1' });
+      const { uc } = setup([parent]);
+      const first = unwrap(await uc.addSubtask(parent.id, '  Buy milk '));
+      const second = unwrap(await uc.addSubtask(parent.id, 'Buy eggs'));
+      expect(first).toMatchObject({
+        title: 'Buy milk',
+        parentId: parent.id,
+        projectId: 'p1',
+        status: 'open',
+      });
+      expect(second.order > first.order).toBe(true);
+      expect(await uc.addSubtask(first.id, 'Nested')).toEqual({ ok: false, error: 'not-top-level' });
+      expect(await uc.addSubtask(parent.id, '  ')).toEqual({ ok: false, error: 'empty-title' });
+      expect(await uc.addSubtask('nope', 'x')).toEqual({ ok: false, error: 'not-found' });
+    });
+
+    it('reports progress per parent, leaving out deleted subtasks', async () => {
+      const parent = aTask();
+      const other = aTask();
+      const { uc } = setup([parent, other]);
+      const a = unwrap(await uc.addSubtask(parent.id, 'a'));
+      const b = unwrap(await uc.addSubtask(parent.id, 'b'));
+      const c = unwrap(await uc.addSubtask(parent.id, 'c'));
+      await uc.complete(a.id);
+      await uc.remove(c.id);
+      const progress = await new Promise<Record<string, unknown>>((resolve) => {
+        const stop = uc.watchProgress((value) => {
+          stop();
+          resolve(value);
+        });
+      });
+      expect(progress).toEqual({ [parent.id]: { done: 1, total: 2 } });
+      expect(b.parentId).toBe(parent.id);
+    });
+
+    it('moves subtasks with the parent to another project', async () => {
+      const parent = aTask();
+      const { uc, repo } = setup([parent]);
+      const sub = unwrap(await uc.addSubtask(parent.id, 'a'));
+      unwrap(await uc.update(parent.id, { projectId: 'p2' }));
+      expect((await repo.get(sub.id))?.projectId).toBe('p2');
+    });
+
+    it('deletes and restores subtasks with the parent, leaving earlier deletions alone', async () => {
+      const parent = aTask();
+      const { uc, repo, clock } = setup([parent]);
+      const early = unwrap(await uc.addSubtask(parent.id, 'early'));
+      const kept = unwrap(await uc.addSubtask(parent.id, 'kept'));
+      await uc.remove(early.id);
+      clock.set(2000);
+      await uc.remove(parent.id);
+      expect((await repo.get(kept.id))?.deletedAt).toBe(2000);
+      clock.set(3000);
+      unwrap(await uc.restore(parent.id));
+      expect(await uc.get(kept.id)).toBeDefined();
+      expect(await uc.get(early.id)).toBeUndefined();
+    });
+  });
 });

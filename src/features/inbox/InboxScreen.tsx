@@ -16,7 +16,7 @@ import styles from './InboxScreen.module.css';
 export function InboxScreen({ tasks }: { tasks: TaskUseCases }) {
   const editor = useSheetRoute('task');
   const labelsOf = useTaskLabels();
-  const inbox = useWatch<Task[]>((cb) => tasks.watch({ projectId: null }, cb), [tasks]);
+  const inbox = useWatch<Task[]>((cb) => tasks.watch({ projectId: null, topLevel: true }, cb), [tasks]);
 
   const row = (task: Task) => (
     <TaskRow
@@ -30,7 +30,7 @@ export function InboxScreen({ tasks }: { tasks: TaskUseCases }) {
     />
   );
 
-  const list = (inbox.value ?? []).filter((task) => task.parentId === undefined);
+  const list = inbox.value ?? [];
   const open = list.filter((task) => task.status === 'open');
   const done = list.filter((task) => task.status === 'done');
 

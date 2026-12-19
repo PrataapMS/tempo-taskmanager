@@ -37,7 +37,7 @@ export function ProjectScreen({ id, projects, tasks }: ProjectScreenProps) {
   const labelsOf = useTaskLabels();
   const [, navigate] = useLocation();
   const all = useWatch<Project[]>((cb) => projects.watch({}, cb), [projects]);
-  const list = useWatch<Task[]>((cb) => tasks.watch({ projectId: id }, cb), [tasks, id]);
+  const list = useWatch<Task[]>((cb) => tasks.watch({ projectId: id, topLevel: true }, cb), [tasks, id]);
   const project = all.value?.find((p) => p.id === id);
 
   // Once the project is deleted (from its menu), leave for Browse after the sheet has closed.
@@ -71,7 +71,7 @@ export function ProjectScreen({ id, projects, tasks }: ProjectScreenProps) {
     />
   );
 
-  const topLevel = (list.value ?? []).filter((task) => task.parentId === undefined);
+  const topLevel = list.value ?? [];
   const open = topLevel.filter((task) => task.status === 'open');
   const done = topLevel.filter((task) => task.status === 'done');
 
