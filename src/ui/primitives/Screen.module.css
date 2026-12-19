@@ -1,0 +1,10 @@
+.screen {
+  max-width: var(--size-content-max);
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-4) calc(var(--size-tap) + var(--space-10) + env(safe-area-inset-bottom));
+}
+
+.title {
+  margin: 0 0 var(--space-4);
+  font: var(--type-display);
+}
