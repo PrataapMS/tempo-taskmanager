@@ -33,3 +33,5 @@
 ### Fixed
 
 - Code behind a disabled iteration flag is now left out of the production build.
+- Development tools no longer pull in vulnerable versions of tar, glob, minimatch or css-what. The
+  licence check and the third-party notice now read `package-lock.json`; the allow list is unchanged.
