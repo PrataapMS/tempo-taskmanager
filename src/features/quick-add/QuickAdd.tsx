@@ -1,4 +1,4 @@
-import { useState } from 'preact/hooks';
+import { useRef, useState } from 'preact/hooks';
 import type { QuickAddUseCases } from '@/application/usecases/quick-add';
 import {
   findByName,
@@ -32,6 +32,8 @@ interface Picked {
 /** One-line entry that parses `#project`, `@label` and `!priority` as you type (spec §10). */
 export function QuickAdd({ quickAdd, projects, labels }: QuickAddProps) {
   const [text, setText] = useState('');
+  const latestText = useRef(text);
+  latestText.current = text;
   const [picked, setPicked] = useState<Picked | null>(null);
   const [message, setMessage] = useState<{ text: string; error: boolean }>();
   const [busy, setBusy] = useState(false);
@@ -71,17 +73,20 @@ export function QuickAdd({ quickAdd, projects, labels }: QuickAddProps) {
     event.preventDefault();
     if (busy) return;
     setBusy(true);
-    const result = await quickAdd.add(text);
+    const submitted = text;
+    const result = await quickAdd.add(submitted);
     setBusy(false);
     if (!result.ok) return setMessage({ text: t('task.error.emptyTitle'), error: true });
     // Read the signal again: the list may have loaded while the task was being saved.
     const project = allProjects.value?.find((p) => p.id === result.value.projectId);
-    setText('');
-    setPicked(null);
     setMessage({
       text: project ? t('quickAdd.added.project', { project: project.name }) : t('quickAdd.added'),
       error: false,
     });
+    // Keep a next line typed while this one was saving.
+    if (latestText.current !== submitted) return;
+    setText('');
+    setPicked(null);
   };
 
   return (
@@ -113,6 +118,9 @@ export function QuickAdd({ quickAdd, projects, labels }: QuickAddProps) {
           </Button>
         </div>
       )}
+      <p className={message?.error ? styles.error : styles.notice} aria-live="polite">
+        {message?.text}
+      </p>
       <div className={styles.row}>
         <input
           className={styles.input}
@@ -128,9 +136,6 @@ export function QuickAdd({ quickAdd, projects, labels }: QuickAddProps) {
           {t('quickAdd.submit')}
         </Button>
       </div>
-      <p className={message?.error ? styles.error : styles.notice} aria-live="polite">
-        {message?.text}
-      </p>
     </form>
   );
 }

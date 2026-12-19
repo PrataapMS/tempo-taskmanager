@@ -97,4 +97,14 @@ describe('QuickAdd', () => {
     await waitFor(async () => expect(await taskRepo.list({})).toHaveLength(0));
     expect(input().value).toBe('#home !1');
   });
+
+  it('keeps a line typed while the previous one was saving', async () => {
+    const { taskRepo } = setup();
+    type('Buy milk');
+    fireEvent.click(screen.getByRole('button', { name: 'Add' }));
+    type('Call mum');
+    expect(await screen.findByText('Added to Inbox')).toBeInTheDocument();
+    expect(input().value).toBe('Call mum');
+    expect((await taskRepo.list({})).map((task) => task.title)).toEqual(['Buy milk']);
+  });
 });
