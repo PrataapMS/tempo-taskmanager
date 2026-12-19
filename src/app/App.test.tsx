@@ -87,6 +87,24 @@ describe('Inbox tasks', () => {
     await waitFor(() => expect(screen.queryByRole('region', { name: 'Completed' })).not.toBeInTheDocument());
   });
 
+  it('undoes a completion and a delete from the snackbar', async () => {
+    history.replaceState(null, '', '/inbox');
+    const { tasks } = renderApp();
+    await tasks.save(aTask({ id: 't1', title: 'Pay rent' }));
+    fireEvent.click(await screen.findByRole('checkbox', { name: 'Pay rent' }));
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Task completed'));
+    fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
+    await waitFor(() => expect(screen.queryByRole('region', { name: 'Completed' })).not.toBeInTheDocument());
+    expect(screen.getByRole('status')).toBeEmptyDOMElement();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Pay rent' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Delete' }));
+    await waitFor(() => expect(screen.queryByRole('checkbox', { name: 'Pay rent' })).not.toBeInTheDocument());
+    expect(screen.getByRole('status')).toHaveTextContent('Task deleted');
+    fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
+    expect(await screen.findByRole('checkbox', { name: 'Pay rent' })).toBeInTheDocument();
+  });
+
   it('opens a task in the editor from its row', async () => {
     history.replaceState(null, '', '/inbox');
     const { tasks } = renderApp();
@@ -163,5 +181,10 @@ describe('Projects', () => {
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Browse' })).toBeInTheDocument();
     expect((await tasks.get('t1'))?.deletedAt).toBeDefined();
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Undo' }));
+    await waitFor(async () => expect((await tasks.get('t1'))?.deletedAt).toBeUndefined());
+    expect((await projects.get('p1'))?.deletedAt).toBeUndefined();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Old' })).toBeInTheDocument();
   });
 });

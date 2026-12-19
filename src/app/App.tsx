@@ -14,6 +14,7 @@ import { LabelsScreen } from '@/features/labels/LabelsScreen';
 import { ProjectScreen } from '@/features/project/ProjectScreen';
 import { ProjectEditor } from '@/features/project-editor/ProjectEditor';
 import { TaskEditor } from '@/features/task-editor/TaskEditor';
+import { UndoSnackbar } from '@/features/undo/UndoSnackbar';
 import { TodayScreen } from '@/features/today/TodayScreen';
 import { UpcomingScreen } from '@/features/upcoming/UpcomingScreen';
 import type { Label, Project } from '@/domain';
@@ -87,6 +88,7 @@ export function App({ services }: { services: Services }) {
         <ProjectEditor projects={projects} />
         <LabelEditor labels={labels} />
         <BottomNav items={tabs} label={t('nav.label')} />
+        <UndoSnackbar undo={services.undo} />
         <ExitPrompt lifecycle={services.lifecycle} />
       </LabelsProvider>
     </Router>

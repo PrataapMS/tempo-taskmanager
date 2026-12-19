@@ -49,4 +49,21 @@ describe('Snackbar', () => {
     });
     expect(onDismiss).toHaveBeenCalledOnce();
   });
+
+  it('restarts the timer when the reset key changes', () => {
+    const onDismiss = vi.fn();
+    const { rerender } = render(<Snackbar message="Task deleted" resetKey={1} onDismiss={onDismiss} />);
+    act(() => {
+      vi.advanceTimersByTime(SNACKBAR_DURATION_MS - 1000);
+    });
+    rerender(<Snackbar message="Task deleted" resetKey={2} onDismiss={onDismiss} />);
+    act(() => {
+      vi.advanceTimersByTime(SNACKBAR_DURATION_MS - 1);
+    });
+    expect(onDismiss).not.toHaveBeenCalled();
+    act(() => {
+      vi.advanceTimersByTime(1);
+    });
+    expect(onDismiss).toHaveBeenCalledOnce();
+  });
 });
