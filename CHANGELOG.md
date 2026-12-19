@@ -48,6 +48,10 @@
 - The Inbox also shows tasks whose project was deleted, and its Completed group shows the latest 10
   until you ask for all. `/task/<id>` links open the task.
 - The app reopens on the last tab at the same scroll position.
+- Quick add at the bottom of the Inbox: type `Call mum #Home @phone !1` and chips show the project,
+  labels and priority as you type. Tap a chip to pick another or remove it. An unknown project stays
+  in the title instead of being created; a new label is created. Dates and durations come in
+  iteration 2.
 - CI: lint, types, layers, unit and end-to-end tests, licence and audit checks, Lighthouse, CodeQL,
   GitHub Pages deploy.
 
