@@ -11,3 +11,5 @@ export type { BackupStore } from './backup-store';
 export type { BackupRepository, BackupData } from './backup-repository';
 export { isSecretSetting, SECRET_SETTING_PREFIX } from './backup-repository';
 export type { Haptics } from './haptics';
+export type { SettingsRepository, Settings, SettingKey } from './settings-repository';
+export { parseSetting, settingSchemas } from './settings-repository';

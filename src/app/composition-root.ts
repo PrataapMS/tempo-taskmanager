@@ -5,6 +5,7 @@ import type {
   Haptics,
   LabelRepository,
   ProjectRepository,
+  SettingsRepository,
   TaskRepository,
 } from '@/application/ports';
 import { browserBackupStore } from '@/infrastructure/backup/browser-backup-store';
@@ -14,6 +15,7 @@ import {
   createDexieProjectRepository,
   createDexieTaskRepository,
 } from '@/infrastructure/db/repositories';
+import { createDexieSettingsRepository } from '@/infrastructure/db/settings-repository';
 import { TempoDb } from '@/infrastructure/db/tempo-db';
 import {
   requestPersistentStorage,
@@ -32,6 +34,7 @@ export interface Services {
   backups: BackupRepository;
   backupFiles: BackupStore;
   haptics: Haptics;
+  settings: SettingsRepository;
   persistence: Promise<PersistenceState>;
 }
 
@@ -47,6 +50,7 @@ export function createServices(overrides: Partial<Services> = {}): Services {
     backups: overrides.backups ?? createDexieBackupRepository(db),
     backupFiles: overrides.backupFiles ?? browserBackupStore,
     haptics: overrides.haptics ?? webHaptics,
+    settings: overrides.settings ?? createDexieSettingsRepository(db),
     persistence: overrides.persistence ?? requestPersistentStorage(),
   };
 }

@@ -1,10 +1,12 @@
 import {
+  parseSetting,
   selectLabels,
   selectProjects,
   selectTasks,
   type Clock,
   type LabelRepository,
   type ProjectRepository,
+  type SettingsRepository,
   type TaskRepository,
   type Unsubscribe,
 } from '@/application/ports';
@@ -67,3 +69,24 @@ export const createInMemoryProjectRepository = (clock: Clock, seed: Project[] = 
 
 export const createInMemoryLabelRepository = (clock: Clock, seed: Label[] = []): LabelRepository =>
   createInMemoryRepository(clock, selectLabels, seed);
+
+export function createInMemorySettingsRepository(seed: Record<string, unknown> = {}): SettingsRepository {
+  const values = new Map<string, unknown>(Object.entries(structuredClone(seed)));
+  const watchers = new Set<() => void>();
+  return {
+    get: async (key) => parseSetting(key, structuredClone(values.get(key))),
+    set: async (key, value) => {
+      values.set(key, structuredClone(value));
+      watchers.forEach((emit) => emit());
+    },
+    watch: (key, cb) => {
+      const emit = () =>
+        queueMicrotask(() => {
+          if (watchers.has(emit)) cb(parseSetting(key, structuredClone(values.get(key))));
+        });
+      watchers.add(emit);
+      emit();
+      return () => watchers.delete(emit);
+    },
+  };
+}
