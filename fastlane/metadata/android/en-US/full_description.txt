@@ -1,0 +1,5 @@
+Tempo is an offline-first task planner. Capture tasks in seconds, break big ones into steps, and get a
+suggested plan for your day that you accept or change.
+
+No account, no server and no tracking. Your data stays on your device. An optional AI provider, using
+your own key, can help break tasks down.
