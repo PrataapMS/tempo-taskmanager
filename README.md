@@ -62,6 +62,7 @@ that thinking with you, and it works without an account, a server or an AI subsc
 | Light, dark, system and AMOLED themes, 8 accent colours, text size          | ✅ Available in Settings                                                                      |
 | Installable, offline-first PWA                                              | ✅ Available                                                                                  |
 | Tasks, subtasks, projects, labels, priorities, undo                         | 🟡 Tasks with notes, priorities, labels and subtasks, projects, undo; the rest in iteration 1 |
+| Reorder tasks by dragging or with Move up and down, undoable                | ✅ Available in the Inbox and in projects                                                     |
 | Quick add with `#project`, `@label`, `!priority`                            | ✅ Available at the bottom of the Inbox; dates and durations come in iteration 2              |
 | Backup and restore as one JSON file                                         | ✅ Export and import in Settings, with a 14-day reminder                                      |
 | Natural-language dates (_"call bank tomorrow 5pm"_), recurrence, durations  | 🔜 [Iteration 2](https://github.com/PrataapMS/tempo-taskmanager/milestone/2)                  |

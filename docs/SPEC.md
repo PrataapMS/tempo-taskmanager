@@ -550,7 +550,7 @@ The bottom bar keeps the four tabs from the reference screenshots: **Inbox, Toda
 
 - **Swipe a row** right to complete, left to reschedule. Both have visible button equivalents, and both show an Undo snackbar for 6 seconds.
 - **Long-press** a row to enter multi-select: complete, move, set date, delete.
-- **Drag the handle** to reorder inside a list, and drag blocks in the calendar to move them.
+- **Drag the handle** to reorder inside a list, and drag blocks in the calendar to move them. Task reorder is on the Inbox's To do group and on each priority group of a project (a task moves within its group; the new key sits between its neighbours and writes one record). Each row also has visible Move up and Move down buttons, disabled at the ends and labelled for screen readers; they keep focus on the moved row. A move registers an Undo like complete and delete. Today and Upcoming are sorted by date and time, so they have no reorder. Dragging uses SortableJS with pointer events and works on lists of up to 300 rows; above that (see section 12) the list is windowed, the grip is hidden and the Move buttons do the reordering.
 - **Quick add parses as you type.** The parsed pieces appear as chips the user can tap to correct, before saving.
 - **Break down** and **Plan my day** always open a review sheet. Nothing is committed until the user accepts.
 - **No gesture-only actions.** Anything a gesture does is also reachable from a visible control, for accessibility.
@@ -696,7 +696,7 @@ A fake `Clock` is injected everywhere, so no test depends on the real time.
 
 - Initial JavaScript at most 150 KB gzipped. Calendar, planner and settings load as separate chunks on demand.
 - Largest content paint under 2 seconds on a throttled mid-range phone profile.
-- Lists are virtualised above 300 rows (`TaskList`, one window per group, with `@tanstack/virtual-core`). Database queries use the indexes from section 4.
+- Lists are virtualised above 300 rows (`TaskList`, one window per group, with `@tanstack/virtual-core`; drag-to-reorder is off in a windowed group, the Move buttons stay). Database queries use the indexes from section 4.
 - Any computation over 50 ms (the planner, imports, backup) moves to a Web Worker.
 
 **Accessibility**

@@ -38,7 +38,7 @@
   recolours or deletes one; names are unique ignoring case. The task editor tags a task with any
   labels, and task rows show them by name. Priorities P1 to P4 show on every row by ring colour and
   thickness, and the checkbox announces "Priority N" to screen readers, P4 included.
-- Undo: completing or deleting a task, deleting a project and moving a project each show an Undo
+- Undo: completing, deleting or moving a task, deleting a project and moving a project each show an Undo
   snackbar for 6 seconds.
 - Today: overdue and due-today tasks with their project, a Done today group, a progress ring, a
   streak of days with a completed task (one skipped day a week is forgiven) and kind empty states.
@@ -54,6 +54,9 @@
   iteration 2.
 - Long lists: a group of more than 300 tasks only mounts the rows near the screen (via
   `@tanstack/virtual-core`), so 500 tasks scroll smoothly. Shorter lists render as before.
+- Reorder tasks in the Inbox and inside a project's priority groups: drag the grip, or use the Move up
+  and Move down buttons on each row. A move shows an Undo snackbar. In a group of more than 300 tasks
+  only the buttons reorder.
 - CI: lint, types, layers, unit and end-to-end tests, licence and audit checks, Lighthouse, CodeQL,
   GitHub Pages deploy.
 
