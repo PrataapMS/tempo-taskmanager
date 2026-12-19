@@ -4,6 +4,7 @@ import { Redirect, Route, Router, Switch } from 'wouter-preact';
 import { createBackupUseCases } from '@/application/usecases/backup';
 import { createTaskUseCases } from '@/application/usecases/tasks';
 import { BrowseScreen } from '@/features/browse/BrowseScreen';
+import { ExitPrompt } from '@/features/exit-prompt/ExitPrompt';
 import { GalleryScreen } from '@/features/gallery/GalleryScreen';
 import { InboxScreen } from '@/features/inbox/InboxScreen';
 import { TaskEditor } from '@/features/task-editor/TaskEditor';
@@ -65,6 +66,7 @@ export function App({ services }: { services: Services }) {
       {/* Sheets are routes on top of any screen (see useSheetRoute). */}
       <TaskEditor tasks={tasks} projects={projects} />
       <BottomNav items={tabs} label={t('nav.label')} />
+      <ExitPrompt lifecycle={services.lifecycle} />
     </Router>
   );
 }

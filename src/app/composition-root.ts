@@ -1,4 +1,5 @@
 import type {
+  AppLifecycle,
   BackupRepository,
   BackupStore,
   Clock,
@@ -21,6 +22,7 @@ import { createDexieSettingsRepository } from '@/infrastructure/db/settings-repo
 import { TempoDb } from '@/infrastructure/db/tempo-db';
 import { captureGlobalErrors, createLocalErrorLog } from '@/infrastructure/platform/error-log';
 import { createStoragePersistence } from '@/infrastructure/platform/storage-persistence';
+import { createWebAppLifecycle } from '@/infrastructure/platform/web-app-lifecycle';
 import { webHaptics } from '@/infrastructure/platform/web-haptics';
 import { systemClock } from '@/infrastructure/time/system-clock';
 import { startTheme } from './theme';
@@ -38,6 +40,7 @@ export interface Services {
   settings: SettingsRepository;
   storage: StoragePersistence;
   errorLog: ErrorLog;
+  lifecycle: AppLifecycle;
 }
 
 export function createServices(overrides: Partial<Services> = {}): Services {
@@ -55,6 +58,7 @@ export function createServices(overrides: Partial<Services> = {}): Services {
     settings: overrides.settings ?? createDexieSettingsRepository(db),
     storage: overrides.storage ?? createStoragePersistence(),
     errorLog: overrides.errorLog ?? createLocalErrorLog(),
+    lifecycle: overrides.lifecycle ?? createWebAppLifecycle(),
   };
 }
 

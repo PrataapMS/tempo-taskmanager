@@ -23,6 +23,7 @@ function renderApp() {
     settings: createInMemorySettingsRepository(),
     storage: fakeStoragePersistence('granted'),
     errorLog: createMemoryErrorLog(),
+    lifecycle: { onBack: () => () => {}, stay: vi.fn(), exit: vi.fn() },
   });
   render(<App services={services} />);
   return services;
@@ -41,10 +42,13 @@ describe('App shell', () => {
     expect(screen.getByRole('link', { name: 'Today' })).toHaveAttribute('aria-current', 'page');
   });
 
-  it('switches tabs', () => {
+  it('switches tabs without adding history entries', () => {
     renderApp();
+    const length = history.length;
     fireEvent.click(screen.getByRole('link', { name: 'Browse' }));
     expect(screen.getByRole('heading', { level: 1, name: 'Browse' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('link', { name: 'Inbox' }));
+    expect(history.length).toBe(length);
   });
 
   it('routes the design system gallery in dev builds', () => {

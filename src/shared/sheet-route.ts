@@ -8,6 +8,14 @@ export const NEW = 'new';
 
 const PUSHED = 'tempoSheet';
 
+const sheetKeys: Record<SheetKey, true> = { task: true, restore: true };
+
+/** Whether a URL search string has a sheet open. */
+export function isSheetOpen(search: string) {
+  const params = new URLSearchParams(search);
+  return Object.keys(sheetKeys).some((key) => params.has(key));
+}
+
 /**
  * Sheets and dialogs are routes (spec §10). `open(value)` pushes `?<key>=<value>` onto the current
  * screen's URL, so Back closes the sheet before anything else. `close()` goes back when the app
