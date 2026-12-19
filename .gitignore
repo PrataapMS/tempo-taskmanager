@@ -1,0 +1,16 @@
+node_modules/
+dist/
+dev-dist/
+coverage/
+playwright-report/
+test-results/
+blob-report/
+.lighthouseci/
+*.log
+.DS_Store
+.env
+.env.*
+# Android signing material (spec §13: keep the keystore offline, never in the repo)
+*.keystore
+*.jks
+keystore.properties
