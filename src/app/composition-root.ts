@@ -6,6 +6,7 @@ import type {
   LabelRepository,
   ProjectRepository,
   SettingsRepository,
+  StoragePersistence,
   TaskRepository,
 } from '@/application/ports';
 import { browserBackupStore } from '@/infrastructure/backup/browser-backup-store';
@@ -17,10 +18,7 @@ import {
 } from '@/infrastructure/db/repositories';
 import { createDexieSettingsRepository } from '@/infrastructure/db/settings-repository';
 import { TempoDb } from '@/infrastructure/db/tempo-db';
-import {
-  requestPersistentStorage,
-  type PersistenceState,
-} from '@/infrastructure/platform/storage-persistence';
+import { createStoragePersistence } from '@/infrastructure/platform/storage-persistence';
 import { webHaptics } from '@/infrastructure/platform/web-haptics';
 import { systemClock } from '@/infrastructure/time/system-clock';
 
@@ -35,7 +33,7 @@ export interface Services {
   backupFiles: BackupStore;
   haptics: Haptics;
   settings: SettingsRepository;
-  persistence: Promise<PersistenceState>;
+  storage: StoragePersistence;
 }
 
 export function createServices(overrides: Partial<Services> = {}): Services {
@@ -51,6 +49,6 @@ export function createServices(overrides: Partial<Services> = {}): Services {
     backupFiles: overrides.backupFiles ?? browserBackupStore,
     haptics: overrides.haptics ?? webHaptics,
     settings: overrides.settings ?? createDexieSettingsRepository(db),
-    persistence: overrides.persistence ?? requestPersistentStorage(),
+    storage: overrides.storage ?? createStoragePersistence(),
   };
 }

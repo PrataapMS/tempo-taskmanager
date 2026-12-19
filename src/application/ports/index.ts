@@ -13,3 +13,4 @@ export { isSecretSetting, SECRET_SETTING_PREFIX } from './backup-repository';
 export type { Haptics } from './haptics';
 export type { SettingsRepository, Settings, SettingKey } from './settings-repository';
 export { parseSetting, settingSchemas } from './settings-repository';
+export type { StoragePersistence, PersistenceState } from './storage-persistence';

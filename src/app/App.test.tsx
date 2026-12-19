@@ -18,7 +18,6 @@ function renderApp() {
     projects: createInMemoryProjectRepository(clock),
     labels: createInMemoryLabelRepository(clock),
     haptics: { tick: vi.fn() },
-    persistence: Promise.resolve('unsupported'),
   });
   render(<App services={services} />);
   return services;
