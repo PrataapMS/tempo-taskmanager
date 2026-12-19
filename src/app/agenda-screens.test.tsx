@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/preact';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/preact';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Project, Task } from '@/domain';
 import { aProject, aTask } from '../../tests/support/builders';
@@ -134,5 +134,31 @@ describe('Inbox', () => {
     expect(within(completed).queryByText('Done 0')).not.toBeInTheDocument();
     fireEvent.click(within(completed).getByRole('button', { name: 'Show all 12' }));
     expect(within(completed).getAllByRole('checkbox')).toHaveLength(12);
+  });
+});
+
+describe('Navigation', () => {
+  it('opens on the last tab', async () => {
+    renderApp('/upcoming');
+    await screen.findByRole('heading', { level: 1, name: 'Upcoming' });
+    await waitFor(() => expect(localStorage.getItem('tempo.place')).toContain('/upcoming'));
+  });
+
+  it('restores the last tab on the next start', async () => {
+    localStorage.setItem('tempo.place', JSON.stringify({ tab: '/browse', scroll: {} }));
+    renderApp('/');
+    expect(await screen.findByRole('heading', { level: 1, name: 'Browse' })).toBeInTheDocument();
+  });
+
+  it('ignores a saved tab that is not a tab', async () => {
+    localStorage.setItem('tempo.place', JSON.stringify({ tab: '/settings', scroll: {} }));
+    renderApp('/');
+    expect(await screen.findByRole('heading', { level: 1, name: 'Today' })).toBeInTheDocument();
+  });
+
+  it('opens a task deep link in the editor', async () => {
+    renderApp('/task/t1', [aTask({ id: 't1', title: 'Pay rent' })]);
+    expect(await screen.findByRole('textbox', { name: 'Title' })).toHaveValue('Pay rent');
+    expect(location.pathname + location.search).toBe('/inbox?task=t1');
   });
 });

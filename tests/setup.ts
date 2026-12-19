@@ -21,3 +21,6 @@ if (typeof HTMLDialogElement !== 'undefined' && !HTMLDialogElement.prototype.sho
 if (typeof HTMLCanvasElement !== 'undefined') {
   HTMLCanvasElement.prototype.getContext = () => null;
 }
+
+// jsdom has no layout, so scrolling does nothing; its own scrollTo only logs "not implemented".
+if (typeof window !== 'undefined') window.scrollTo = () => {};

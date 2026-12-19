@@ -29,7 +29,10 @@ function renderApp() {
   return services;
 }
 
-afterEach(() => history.replaceState(null, '', '/'));
+afterEach(() => {
+  history.replaceState(null, '', '/');
+  localStorage.clear();
+});
 
 describe('App shell', () => {
   it('shows the four tabs and opens Today by default', () => {

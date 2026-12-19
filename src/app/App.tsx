@@ -1,6 +1,6 @@
 import { lazy, Suspense } from 'preact/compat';
 import { useMemo } from 'preact/hooks';
-import { Redirect, Route, Router, Switch } from 'wouter-preact';
+import { Redirect, Route, Router, Switch, useLocation } from 'wouter-preact';
 import { createAgendaUseCases } from '@/application/usecases/agenda';
 import { createBackupUseCases } from '@/application/usecases/backup';
 import { createLabelUseCases } from '@/application/usecases/labels';
@@ -22,6 +22,7 @@ import type { Label, Project } from '@/domain';
 import { galleryEnabled } from '@/shared/flags';
 import { t } from '@/shared/i18n';
 import { LabelsProvider } from '@/shared/labels';
+import { lastTab, useTabMemory } from '@/shared/tab-memory';
 import type { Subscribe } from '@/shared/watch-signal';
 import { BottomNav, type BottomNavItem } from '@/ui/primitives/BottomNav';
 import { BrowseIcon, InboxIcon, TodayIcon, UpcomingIcon } from '@/ui/primitives/icons';
@@ -38,6 +39,14 @@ const tabs: BottomNavItem[] = [
   { href: '/upcoming', label: t('nav.upcoming'), Icon: UpcomingIcon },
   { href: '/browse', label: t('nav.browse'), Icon: BrowseIcon },
 ];
+
+const TAB_PATHS = tabs.map((tab) => tab.href);
+
+function TabMemory() {
+  const [path] = useLocation();
+  useTabMemory(path, TAB_PATHS);
+  return null;
+}
 
 // Routes are relative to the Vite base so GitHub Pages sub-path hosting works.
 const routerBase = import.meta.env.BASE_URL.replace(/\/$/, '');
@@ -85,8 +94,12 @@ export function App({ services }: { services: Services }) {
             </Suspense>
           </Route>
           {galleryEnabled && <Route path="/gallery" component={GalleryScreen} />}
+          {/* Spec §10 deep link; the editor sheet opens over the Inbox. */}
+          <Route path="/task/:id">
+            {(params) => <Redirect to={`/inbox?task=${encodeURIComponent(params.id)}`} replace />}
+          </Route>
           <Route>
-            <Redirect to="/today" replace />
+            <Redirect to={lastTab(TAB_PATHS, '/today')} replace />
           </Route>
         </Switch>
         {/* Sheets are routes on top of any screen (see useSheetRoute). */}
@@ -96,6 +109,7 @@ export function App({ services }: { services: Services }) {
         <BottomNav items={tabs} label={t('nav.label')} />
         <UndoSnackbar undo={services.undo} />
         <ExitPrompt lifecycle={services.lifecycle} />
+        <TabMemory />
       </LabelsProvider>
     </Router>
   );
