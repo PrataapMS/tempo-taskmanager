@@ -11,6 +11,7 @@ import { Chip } from '@/ui/primitives/Chip';
 import { SegmentedControl } from '@/ui/primitives/SegmentedControl';
 import { SelectField } from '@/ui/primitives/SelectField';
 import { TextField } from '@/ui/primitives/TextField';
+import { Subtasks } from './Subtasks';
 import styles from './TaskEditor.module.css';
 
 export interface TaskEditorProps {
@@ -51,6 +52,7 @@ function TaskForm({ id, tasks, projects, labels, onDone }: TaskFormProps) {
   const [draft, setDraft] = useState<TaskDraft | 'loading' | 'missing'>(
     isNew ? { ...emptyDraft, projectId: onProject?.id ?? null } : 'loading',
   );
+  const [isSubtask, setIsSubtask] = useState(false);
   const [error, setError] = useState<string>();
   const [busy, setBusy] = useState(false);
   const allProjects = useWatch(projects, [projects]);
@@ -61,6 +63,7 @@ function TaskForm({ id, tasks, projects, labels, onDone }: TaskFormProps) {
     let current = true;
     void tasks.get(id).then((task) => {
       if (!current) return;
+      setIsSubtask(task?.parentId !== undefined);
       setDraft(
         task
           ? {
@@ -178,6 +181,7 @@ function TaskForm({ id, tasks, projects, labels, onDone }: TaskFormProps) {
           </div>
         </fieldset>
       )}
+      {!isNew && !isSubtask && <Subtasks parentId={id} tasks={tasks} />}
       <div className={styles.actions}>
         {!isNew && (
           <Button variant="danger" onClick={() => void remove()} disabled={busy}>

@@ -18,4 +18,5 @@ export {
   ArchiveRestore as UnarchiveIcon,
   Trash2 as DeleteIcon,
   Tag as TagIcon,
+  ListChecks as SubtasksIcon,
 } from 'lucide-preact';

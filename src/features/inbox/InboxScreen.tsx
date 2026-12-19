@@ -1,5 +1,5 @@
-import type { TaskUseCases } from '@/application/usecases/tasks';
-import type { Task } from '@/domain';
+import type { SubtaskProgress, TaskUseCases } from '@/application/usecases/tasks';
+import type { Id, Task } from '@/domain';
 import { t } from '@/shared/i18n';
 import { useTaskLabels } from '@/shared/labels';
 import { NEW, useSheetRoute } from '@/shared/sheet-route';
@@ -18,6 +18,8 @@ export function InboxScreen({ tasks }: { tasks: TaskUseCases }) {
   const labelsOf = useTaskLabels();
   const inbox = useWatch<Task[]>((cb) => tasks.watch({ projectId: null, topLevel: true }, cb), [tasks]);
 
+  const progress = useWatch<Record<Id, SubtaskProgress>>(tasks.watchProgress, [tasks]);
+
   const row = (task: Task) => (
     <TaskRow
       key={task.id}
@@ -27,6 +29,7 @@ export function InboxScreen({ tasks }: { tasks: TaskUseCases }) {
       labels={labelsOf(task)}
       onToggle={(done) => void (done ? tasks.complete(task.id) : tasks.uncomplete(task.id))}
       onOpen={() => editor.open(task.id)}
+      progress={progress.value?.[task.id]}
     />
   );
 

@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'preact/hooks';
 import { useLocation } from 'wouter-preact';
 import type { ProjectUseCases } from '@/application/usecases/projects';
-import type { TaskUseCases } from '@/application/usecases/tasks';
+import type { SubtaskProgress, TaskUseCases } from '@/application/usecases/tasks';
 import type { Id, Priority, Project, Task } from '@/domain';
 import { t } from '@/shared/i18n';
 import { useTaskLabels } from '@/shared/labels';
@@ -38,6 +38,7 @@ export function ProjectScreen({ id, projects, tasks }: ProjectScreenProps) {
   const [, navigate] = useLocation();
   const all = useWatch<Project[]>((cb) => projects.watch({}, cb), [projects]);
   const list = useWatch<Task[]>((cb) => tasks.watch({ projectId: id, topLevel: true }, cb), [tasks, id]);
+  const progress = useWatch<Record<Id, SubtaskProgress>>(tasks.watchProgress, [tasks]);
   const project = all.value?.find((p) => p.id === id);
 
   // Once the project is deleted (from its menu), leave for Browse after the sheet has closed.
@@ -68,6 +69,7 @@ export function ProjectScreen({ id, projects, tasks }: ProjectScreenProps) {
       labels={labelsOf(task)}
       onToggle={(done) => void (done ? tasks.complete(task.id) : tasks.uncomplete(task.id))}
       onOpen={() => taskEditor.open(task.id)}
+      progress={progress.value?.[task.id]}
     />
   );
 

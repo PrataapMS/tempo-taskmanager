@@ -1,5 +1,6 @@
 import { Checkbox, type PriorityLevel } from './Checkbox';
-import { CheckIcon } from './icons';
+import { t } from '@/shared/i18n';
+import { CheckIcon, SubtasksIcon } from './icons';
 import { LabelTag, type LabelTagProps } from './LabelTag';
 import { useSwipeRight } from './useSwipeRight';
 import styles from './TaskRow.module.css';
@@ -19,6 +20,8 @@ export interface TaskRowProps {
   project?: string;
   /** Shown under the title. */
   labels?: LabelTagProps[];
+  /** Subtasks done out of all, shown as "1/3" under the title. */
+  progress?: { done: number; total: number };
 }
 
 /** One task in a ListGroup. Renders an `<li>`. */
@@ -32,6 +35,7 @@ export function TaskRow({
   overdue,
   project,
   labels,
+  progress,
 }: TaskRowProps) {
   const swipe = useSwipeRight(() => onToggle(!done));
   const body = (
@@ -43,6 +47,15 @@ export function TaskRow({
           {labels.map((label) => (
             <LabelTag key={label.name} {...label} />
           ))}
+        </span>
+      )}
+      {progress && (
+        <span className={styles.meta}>
+          <span className={styles.progress} aria-hidden="true">
+            <SubtasksIcon size={14} />
+            {progress.done}/{progress.total}
+          </span>
+          <span className="visually-hidden">{t('subtask.progress', progress)}</span>
         </span>
       )}
     </>

@@ -94,4 +94,14 @@ describe('TaskRow swipe', () => {
     expect(screen.getByText('post')).toBeInTheDocument();
     expect(screen.getByRole('checkbox', { name: 'Buy stamps' })).toHaveAccessibleDescription('Priority 4');
   });
+
+  it('shows subtask progress', () => {
+    render(
+      <ul>
+        <TaskRow title="Plan trip" done={false} onToggle={() => {}} progress={{ done: 1, total: 3 }} />
+      </ul>,
+    );
+    expect(screen.getByText('1/3')).toBeInTheDocument();
+    expect(screen.getByText('1 of 3 subtasks done')).toBeInTheDocument();
+  });
 });

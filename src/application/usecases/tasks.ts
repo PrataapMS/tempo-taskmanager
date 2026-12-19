@@ -144,6 +144,7 @@ export function createTaskUseCases({ tasks, clock, haptics, undo }: TaskDeps): T
       if (!task) return err('not-found');
       const fields = clean(changes);
       if (fields.title === '') return err('empty-title');
+      if (task.parentId !== undefined) delete fields.projectId; // a subtask stays in its parent's project
       const next: Task = { ...task, ...fields };
       if (fields.projectId !== undefined && fields.projectId !== task.projectId) {
         next.order = await orderAtEnd(fields.projectId);

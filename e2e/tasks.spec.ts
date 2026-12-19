@@ -90,3 +90,48 @@ test('Undo brings back a completed and a deleted task', async ({ page }) => {
   await expect(snackbar).toContainText('Task completed');
   await expect(snackbar).toBeEmpty({ timeout: 8000 });
 });
+
+test('subtasks show as progress on the parent row and survive a reload', async ({ page }) => {
+  await page.goto('./inbox');
+  await page.getByRole('button', { name: 'Add task' }).click();
+  await page.getByRole('textbox', { name: 'Title' }).fill('Plan trip');
+  await page.getByRole('button', { name: 'Save' }).click();
+  await expect(page.getByRole('dialog')).toBeHidden();
+  const todo = page.getByRole('region', { name: 'To do' });
+  await expect(todo.getByText('1/')).toHaveCount(0);
+
+  await todo.getByRole('button', { name: 'Plan trip' }).click();
+  const editor = page.getByRole('dialog', { name: 'Edit task' });
+  const subtasks = editor.getByRole('region', { name: 'Subtasks' });
+  const input = subtasks.getByRole('textbox', { name: 'New subtask' });
+  await input.fill('Book flights');
+  await input.press('Enter');
+  const titles = subtasks.getByRole('textbox', { name: 'Subtask title' });
+  await expect(titles).toHaveValue('Book flights');
+  await input.fill('Pack bags');
+  await subtasks.getByRole('button', { name: 'Add subtask' }).click();
+  await expect(titles).toHaveCount(2);
+  await expect(titles.nth(1)).toHaveValue('Pack bags');
+  // Enter in the field added the subtask and did not save or close the editor.
+  await expect(editor).toBeVisible();
+
+  await subtasks.getByRole('checkbox', { name: 'Book flights' }).check();
+  await editor.getByRole('button', { name: 'Save' }).click();
+  await expect(editor).toBeHidden();
+
+  // Subtasks are not rows of their own; the parent shows the progress.
+  await expect(todo.getByText('1 of 2 subtasks done')).toBeVisible();
+  await expect(todo.getByText('1/2')).toBeVisible();
+  await expect(todo.getByRole('button', { name: 'Book flights' })).toHaveCount(0);
+
+  await page.reload();
+  await expect(todo.getByText('1/2')).toBeVisible();
+
+  // Deleting the parent takes its subtasks along.
+  await todo.getByRole('button', { name: 'Plan trip' }).click();
+  await page
+    .getByRole('dialog', { name: 'Edit task' })
+    .getByRole('button', { name: 'Delete', exact: true })
+    .click();
+  await expect(page.getByText('Plan trip')).toHaveCount(0);
+});

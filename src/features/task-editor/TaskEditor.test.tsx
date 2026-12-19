@@ -125,4 +125,68 @@ describe('TaskEditor', () => {
     setup();
     expect(await screen.findByText(/This task is gone/)).toBeInTheDocument();
   });
+
+  describe('subtasks', () => {
+    it('is not offered for a new task', () => {
+      openAt('?task=new');
+      setup();
+      expect(screen.queryByRole('region', { name: 'Subtasks' })).not.toBeInTheDocument();
+    });
+
+    it('adds with Enter without saving the task, then completes, renames and deletes', async () => {
+      const task = aTask({ title: 'Plan trip' });
+      openAt(`?task=${task.id}`);
+      const { repo } = setup([task]);
+      const region = await screen.findByRole('region', { name: 'Subtasks' });
+
+      const input = within(region).getByRole('textbox', { name: 'New subtask' });
+      fireEvent.input(input, { target: { value: 'Book flights' } });
+      fireEvent.keyDown(input, { key: 'Enter' });
+      await waitFor(() => expect(input).toHaveValue(''));
+      expect(within(region).getByDisplayValue('Book flights')).toBeInTheDocument();
+      expect(location.search).toBe(`?task=${task.id}`);
+
+      fireEvent.input(input, { target: { value: 'Pack' } });
+      fireEvent.click(within(region).getByRole('button', { name: 'Add subtask' }));
+      await waitFor(() => expect(input).toHaveValue(''));
+
+      fireEvent.click(within(region).getByRole('checkbox', { name: 'Book flights' }));
+      await waitFor(async () =>
+        expect(await repo.list({ parentId: task.id, status: 'done' })).toMatchObject([
+          { title: 'Book flights' },
+        ]),
+      );
+
+      const pack = within(region).getByDisplayValue('Pack');
+      fireEvent.input(pack, { target: { value: 'Pack bags' } });
+      fireEvent.blur(pack);
+      await waitFor(async () =>
+        expect((await repo.list({ parentId: task.id })).map((t) => t.title)).toContain('Pack bags'),
+      );
+
+      fireEvent.click(within(region).getByRole('button', { name: 'Delete subtask Book flights' }));
+      await waitFor(() => expect(within(region).queryByDisplayValue('Book flights')).not.toBeInTheDocument());
+    });
+
+    it('keeps the old title when a rename is emptied', async () => {
+      const parent = aTask();
+      const sub = aTask({ title: 'Step', parentId: parent.id });
+      openAt(`?task=${parent.id}`);
+      const { repo } = setup([parent, sub]);
+      const field = await screen.findByDisplayValue('Step');
+      fireEvent.input(field, { target: { value: '  ' } });
+      fireEvent.blur(field);
+      await waitFor(() => expect(field).toHaveValue('Step'));
+      expect((await repo.get(sub.id))?.title).toBe('Step');
+    });
+
+    it('is not offered when editing a subtask itself', async () => {
+      const parent = aTask();
+      const sub = aTask({ title: 'Step', parentId: parent.id });
+      openAt(`?task=${sub.id}`);
+      setup([parent, sub]);
+      await screen.findByRole('textbox', { name: 'Title' });
+      expect(screen.queryByRole('region', { name: 'Subtasks' })).not.toBeInTheDocument();
+    });
+  });
 });
