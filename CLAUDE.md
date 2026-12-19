@@ -34,6 +34,8 @@ Offline-first task planner (Preact + TypeScript PWA, later wrapped with Capacito
 - Use the **PrataapMS** account for this repo. The active `gh` login on this machine may be another
   account, so run repo commands with `GH_TOKEN=$(gh auth token -u PrataapMS) gh ...` instead of switching
   the active login.
+- Commits are signed with the PrataapMS SSH key `~/.ssh/id_ed25519_prataapms.pub`, set as the repo-local
+  `user.signingkey`. Never sign with or upload the other account's key (`~/.ssh/id_ed25519`).
 
 ## Commits
 
