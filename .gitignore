@@ -20,3 +20,6 @@ keystore.properties
 .claude/settings.local.json
 .claude/handover/
 CLAUDE.local.md
+
+# Generated at build time by npm run licenses:notice
+public/third-party-licenses.txt
