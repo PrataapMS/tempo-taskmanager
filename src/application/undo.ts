@@ -1,7 +1,7 @@
 import type { Unsubscribe } from './ports';
 
 /** What was done; the UI turns it into the snackbar message. */
-export type UndoKind = 'task.completed' | 'task.deleted' | 'project.deleted' | 'project.moved';
+export type UndoKind = 'task.completed' | 'task.deleted' | 'task.moved' | 'project.deleted' | 'project.moved';
 
 /** Spec §3, Command: one reversible action. `undo` must do nothing harmful if the data has changed since. */
 export interface UndoCommand {

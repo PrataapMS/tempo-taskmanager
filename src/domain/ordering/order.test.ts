@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { compareOrder, orderBetween, ordersBetween } from './order';
+import { compareOrder, orderAfter, orderBetween, ordersBetween } from './order';
 
 describe('fractional order', () => {
   it('creates keys before, between and after existing keys', () => {
@@ -24,5 +24,25 @@ describe('fractional order', () => {
       { id: '4', order: 'a0' },
     ];
     expect(items.sort(compareOrder).map((i) => i.id)).toEqual(['3', '4', '1', '2']);
+  });
+
+  it('places a key after a given item, first for null, or reports an unknown item', () => {
+    const items = [
+      { id: 'a', order: 'a0' },
+      { id: 'b', order: 'a1' },
+    ];
+    expect(orderAfter(items, null)! < 'a0').toBe(true);
+    const middle = orderAfter(items, 'a')!;
+    expect(middle > 'a0' && middle < 'a1').toBe(true);
+    expect(orderAfter(items, 'b')! > 'a1').toBe(true);
+    expect(orderAfter(items, 'x')).toBeUndefined();
+  });
+
+  it('reuses the shared key when the neighbours tie', () => {
+    const items = [
+      { id: 'a', order: 'a0' },
+      { id: 'b', order: 'a0' },
+    ];
+    expect(orderAfter(items, 'a')).toBe('a0');
   });
 });

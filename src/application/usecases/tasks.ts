@@ -1,4 +1,4 @@
-import { orderBetween, type Id, type Priority, type Task } from '@/domain';
+import { orderAfter, orderBetween, type Id, type Priority, type Task } from '@/domain';
 import { newId } from '@/shared/ids';
 import { err, ok, type Result } from '@/shared/result';
 import type { Clock, Haptics, TaskQuery, TaskRepository, Unsubscribe } from '../ports';
@@ -37,6 +37,11 @@ export interface TaskUseCases {
   update(id: Id, changes: Partial<TaskDraft>): Promise<Result<Task, TaskError>>;
   complete(id: Id): Promise<Result<Task, TaskError>>;
   uncomplete(id: Id): Promise<Result<Task, TaskError>>;
+  /**
+   * Places the task right after `afterId` among its siblings (same project and level), or first when
+   * it is null. Writes only this task and registers an undo that restores the old key.
+   */
+  move(id: Id, afterId: Id | null): Promise<Result<Task, TaskError>>;
   /** Soft deletes the task together with its subtasks. */
   remove(id: Id): Promise<void>;
   /** Restores the task and the subtasks that were deleted with it. */
@@ -174,6 +179,32 @@ export function createTaskUseCases({ tasks, clock, haptics, undo }: TaskDeps): T
       if (!task) return err('not-found');
       if (task.status === 'open') return ok(task);
       return write({ ...task, status: 'open', completedAt: undefined });
+    },
+
+    async move(id, afterId) {
+      const task = await live(id);
+      if (!task) return err('not-found');
+      const siblings = await tasks.list(
+        task.parentId === undefined
+          ? { projectId: task.projectId, topLevel: true, includeDeleted: true }
+          : { parentId: task.parentId, includeDeleted: true },
+      );
+      const order = orderAfter(
+        siblings.filter((s) => s.id !== id),
+        afterId,
+      );
+      if (order === undefined) return err('not-found');
+      const result = await write({ ...task, order });
+      if (result.ok) {
+        undo?.push({
+          kind: 'task.moved',
+          undo: async () => {
+            const current = await live(id);
+            if (current) await write({ ...current, order: task.order });
+          },
+        });
+      }
+      return result;
     },
 
     async remove(id) {

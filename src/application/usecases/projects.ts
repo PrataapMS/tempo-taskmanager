@@ -1,6 +1,7 @@
 import {
   DEFAULT_PROJECT_COLOR,
   isProjectColor,
+  orderAfter,
   orderBetween,
   findByName,
   type Id,
@@ -122,12 +123,8 @@ export function createProjectUseCases({ projects, tasks, clock, undo }: ProjectD
       const project = await live(id);
       if (!project) return err('not-found');
       const others = (await projects.list({ includeDeleted: true })).filter((p) => p.id !== id);
-      const at = afterId === null ? 0 : others.findIndex((p) => p.id === afterId) + 1;
-      if (at === 0 && afterId !== null) return err('not-found');
-      const before = others[at - 1]?.order ?? null;
-      const after = others[at]?.order ?? null;
-      // Two records can share a key (fractional keys are not unique); then order by id breaks the tie.
-      const order = before !== null && before === after ? before : orderBetween(before, after);
+      const order = orderAfter(others, afterId);
+      if (order === undefined) return err('not-found');
       const result = await write({ ...project, order });
       if (result.ok) {
         undo?.push({

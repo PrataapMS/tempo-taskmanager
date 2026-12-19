@@ -166,6 +166,7 @@ export const en = {
   'action.undo': 'Undo',
   'undo.task.completed': 'Task completed',
   'undo.task.deleted': 'Task deleted',
+  'undo.task.moved': 'Task moved',
   'undo.project.deleted': 'Project deleted',
   'undo.project.moved': 'Project moved',
   'action.close': 'Close',

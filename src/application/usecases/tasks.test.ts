@@ -110,6 +110,64 @@ describe('task use-cases', () => {
     expect(await uc.get(existing.id)).toMatchObject({ id: existing.id });
   });
 
+  describe('move', () => {
+    const titles = async (repo: ReturnType<typeof setup>['repo'], q = {}) =>
+      (await repo.list({ topLevel: true, ...q })).map((t) => t.title);
+
+    it('reorders by writing only the moved task', async () => {
+      const a = aTask({ title: 'A', order: 'a0' });
+      const b = aTask({ title: 'B', order: 'a1' });
+      const c = aTask({ title: 'C', order: 'a2' });
+      const { uc, repo } = setup([a, b, c]);
+
+      unwrap(await uc.move(c.id, null));
+      expect(await titles(repo)).toEqual(['C', 'A', 'B']);
+      unwrap(await uc.move(c.id, a.id));
+      expect(await titles(repo)).toEqual(['A', 'C', 'B']);
+      unwrap(await uc.move(a.id, b.id));
+      expect(await titles(repo)).toEqual(['C', 'B', 'A']);
+
+      expect((await repo.get(b.id))?.rev).toBe(0);
+      expect(await uc.move(a.id, 'nope')).toEqual({ ok: false, error: 'not-found' });
+      expect(await uc.move('nope', null)).toEqual({ ok: false, error: 'not-found' });
+    });
+
+    it('moves among the siblings of its own project only', async () => {
+      const a = aTask({ title: 'A', order: 'a0', projectId: 'p' });
+      const b = aTask({ title: 'B', order: 'a1', projectId: 'p' });
+      const inbox = aTask({ title: 'Inbox', order: 'a0' });
+      const { uc, repo } = setup([a, b, inbox]);
+      unwrap(await uc.move(b.id, null));
+      expect(await titles(repo, { projectId: 'p' })).toEqual(['B', 'A']);
+      expect(await uc.move(b.id, inbox.id)).toEqual({ ok: false, error: 'not-found' });
+    });
+
+    it('undoes a reorder, and leaves a task deleted since', async () => {
+      const a = aTask({ title: 'A', order: 'a0' });
+      const b = aTask({ title: 'B', order: 'a1' });
+      const c = aTask({ title: 'C', order: 'a2' });
+      const { uc, repo, undo } = setup([a, b, c]);
+      unwrap(await uc.move(c.id, null));
+      expect(await titles(repo)).toEqual(['C', 'A', 'B']);
+      await undo.undo();
+      expect(await titles(repo)).toEqual(['A', 'B', 'C']);
+
+      unwrap(await uc.move(c.id, null));
+      await repo.softDelete(c.id);
+      await undo.undo();
+      expect((await repo.get(c.id))?.deletedAt).toBeDefined();
+    });
+
+    it('reorders subtasks within their parent', async () => {
+      const parent = aTask({ order: 'a0' });
+      const s1 = aTask({ title: 'S1', parentId: parent.id, order: 'a0' });
+      const s2 = aTask({ title: 'S2', parentId: parent.id, order: 'a1' });
+      const { uc, repo } = setup([parent, s1, s2]);
+      unwrap(await uc.move(s2.id, null));
+      expect((await repo.list({ parentId: parent.id })).map((t) => t.title)).toEqual(['S2', 'S1']);
+    });
+  });
+
   it('offers no undo for what did not change', async () => {
     const done = aTask({ status: 'done' });
     const { uc, undo } = setup([done]);

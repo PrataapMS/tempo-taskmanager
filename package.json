@@ -41,6 +41,7 @@
     "lucide-preact": "^1.94.0",
     "preact": "^11.3.0",
     "rrule": "^2.8.1",
+    "sortablejs": "^1.15.7",
     "ulid": "^3.0.2",
     "wouter-preact": "^3.13.0",
     "zod": "^4.6.7"
@@ -53,6 +54,7 @@
     "@testing-library/preact": "^3.2.6",
     "@types/canvas-confetti": "^1.9.0",
     "@types/node": "^24.19.5",
+    "@types/sortablejs": "^1.15.9",
     "@types/wcag-contrast": "^3.0.3",
     "@vite-pwa/assets-generator": "^2.0.0",
     "@vitest/coverage-v8": "^5.1.2",
