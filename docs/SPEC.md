@@ -108,7 +108,7 @@ src/
   application/
     usecases/       AddTask, CompleteTask, PlanDay, BreakDownTask, ...
     ports/          TaskRepository, ProjectRepository, LabelRepository, Notifier,
-                    AiProvider, Clock, BackupStore
+                    AiProvider, Clock, BackupStore, Haptics
   infrastructure/   adapters: db/ notifications/ ai/ backup/ calendar/ platform/
   features/         inbox/ today/ upcoming/ browse/ task-editor/ quick-add/
                     calendar/ planner/ settings/ reporting/
@@ -533,7 +533,7 @@ The bottom bar keeps the four tabs from the reference screenshots: **Inbox, Toda
 
 **Navigation rules**
 
-- Every sheet and dialog is a route, so the Android back button and the browser back button close it in the expected order.
+- Every sheet and dialog is a route, so the Android back button and the browser back button close it in the expected order. A sheet route is a search parameter on the screen behind it (`/inbox?task=<id>`, `?task=new`); opening it pushes a history entry and closing it goes back.
 - Deep links: `/task/:id`, `/project/:id`, `/add?title=...&notes=...`. The last one is the target for sharing text from other apps into the Inbox.
 - The app restores the last tab and scroll position after being killed.
 

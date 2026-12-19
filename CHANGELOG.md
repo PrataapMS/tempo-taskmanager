@@ -17,6 +17,9 @@
 - Design system primitives (buttons, chips, round priority checkbox, task rows, list groups, dialog,
   bottom sheet, Undo snackbar, text field, segmented control, progress ring, skeleton) and a dev-only
   gallery at `/gallery`.
+- Tasks: create, edit, complete and delete from the Inbox. The task editor sheet has title, notes,
+  project and priority, and Back closes it. Swipe a row right to complete it; completing gives a
+  haptic tick where the device supports it.
 - CI: lint, types, layers, unit and end-to-end tests, licence and audit checks, Lighthouse, CodeQL,
   GitHub Pages deploy.
 
