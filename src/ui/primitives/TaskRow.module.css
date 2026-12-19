@@ -1,13 +1,46 @@
+.item {
+  position: relative;
+  overflow: hidden;
+}
+
+.item + .item {
+  border-top: 1px solid var(--color-border);
+}
+
+/* Revealed behind the row while it is swiped right. */
+.item[data-swiping] {
+  background: var(--color-accent);
+}
+
+.swipeIcon {
+  position: absolute;
+  top: 50%;
+  left: var(--space-4);
+  color: var(--color-on-accent);
+  opacity: 0.5;
+  transform: translateY(-50%);
+}
+
+.armed {
+  opacity: 1;
+}
+
 .row {
+  position: relative;
   display: flex;
   align-items: center;
   gap: var(--space-1);
   min-height: var(--size-row);
   padding-inline: var(--space-1) var(--space-4);
+  touch-action: pan-y;
 }
 
-.row + .row {
-  border-top: 1px solid var(--color-border);
+.item[data-swiping] .row {
+  background: var(--color-surface);
+}
+
+.item:not([data-swiping]) .row {
+  transition: transform var(--motion-base) var(--ease-standard);
 }
 
 .main {

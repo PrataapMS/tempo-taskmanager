@@ -42,3 +42,39 @@ describe('TaskRow in a ListGroup', () => {
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
 });
+
+describe('TaskRow swipe', () => {
+  const swipe = (target: Element, dx: number, dy = 0) => {
+    fireEvent.pointerDown(target, { pointerType: 'touch', pointerId: 1, clientX: 10, clientY: 10 });
+    fireEvent.pointerMove(target, { pointerType: 'touch', pointerId: 1, clientX: 10 + dx, clientY: 10 + dy });
+    fireEvent.pointerUp(target, { pointerType: 'touch', pointerId: 1, clientX: 10 + dx, clientY: 10 + dy });
+    fireEvent.click(target);
+  };
+
+  it('toggles on a long swipe right without opening the task', () => {
+    const onToggle = vi.fn();
+    const onOpen = vi.fn();
+    render(
+      <ul>
+        <TaskRow title="Call bank" done={false} onToggle={onToggle} onOpen={onOpen} />
+      </ul>,
+    );
+    swipe(screen.getByRole('button', { name: 'Call bank' }), 120);
+    expect(onToggle).toHaveBeenCalledWith(true);
+    expect(onOpen).not.toHaveBeenCalled();
+  });
+
+  it('ignores short, leftward and vertical moves', () => {
+    const onToggle = vi.fn();
+    render(
+      <ul>
+        <TaskRow title="Call bank" done onToggle={onToggle} />
+      </ul>,
+    );
+    const body = screen.getByText('Call bank');
+    swipe(body, 40);
+    swipe(body, -120);
+    swipe(body, 30, 120);
+    expect(onToggle).not.toHaveBeenCalled();
+  });
+});
