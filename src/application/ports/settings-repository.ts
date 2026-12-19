@@ -13,6 +13,8 @@ export const settingSchemas = {
     accent: z.enum(ACCENTS),
     textScale: z.number().min(TEXT_SCALE_MIN).max(TEXT_SCALE_MAX),
   }),
+  /** When the last manual export was saved (epoch ms), for the 14-day reminder (spec §8). */
+  lastExportAt: z.number().int().nonnegative(),
 };
 
 export type Settings = { [K in keyof typeof settingSchemas]: z.infer<(typeof settingSchemas)[K]> };
