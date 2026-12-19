@@ -47,3 +47,12 @@ test('Settings shows whether storage is persistent', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 2, name: 'Backup and data' })).toBeVisible();
   await expect(page.getByText(/^(On|Off)\./)).toBeVisible();
 });
+
+test('About links to the third-party licence notice', async ({ page, request }) => {
+  await page.goto('./settings');
+  const href = await page.getByRole('link', { name: 'Open-source licences' }).getAttribute('href');
+  const notice = await (await request.get(href!)).text();
+  expect(notice).toMatch(/^Third-party software in Tempo/);
+  expect(notice).toContain('preact@');
+  expect(notice).toContain('Licence: MIT');
+});
