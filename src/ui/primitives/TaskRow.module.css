@@ -112,14 +112,13 @@ button.main {
 
 .moves {
   display: flex;
-  flex-direction: column;
 }
 
 .move {
   display: grid;
   place-items: center;
   width: var(--size-tap);
-  height: calc(var(--size-row) / 2);
+  height: var(--size-row);
   padding: 0;
   border: 0;
   background: none;
@@ -135,7 +134,7 @@ button.main {
 .grip {
   display: grid;
   place-items: center;
-  width: var(--space-8);
+  width: var(--size-tap);
   height: var(--size-row);
   color: var(--color-text-muted);
   cursor: grab;
