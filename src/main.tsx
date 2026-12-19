@@ -1,3 +1,4 @@
+import './app/zod-config';
 import '@fontsource-variable/plus-jakarta-sans/wght.css';
 import './ui/theme/base.css';
 import { render } from 'preact';

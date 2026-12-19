@@ -1,14 +1,15 @@
 .control {
   display: flex;
+  flex-wrap: wrap; /* large text sizes must not overflow; one row is still a pill */
   gap: var(--space-1);
   padding: var(--space-1);
-  border-radius: var(--radius-pill);
+  border-radius: calc(var(--size-tap) / 2);
   background: var(--color-surface-raised);
 }
 
 .option {
   position: relative;
-  flex: 1;
+  flex: 1 0 auto;
 }
 
 .input {

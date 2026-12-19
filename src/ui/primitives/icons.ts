@@ -8,4 +8,7 @@ export {
   Plus as AddIcon,
   Check as CheckIcon,
   X as CloseIcon,
+  Settings as SettingsIcon,
+  ChevronRight as ChevronRightIcon,
+  ExternalLink as ExternalLinkIcon,
 } from 'lucide-preact';

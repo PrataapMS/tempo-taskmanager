@@ -2,9 +2,11 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/pre
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { aTask } from '../../tests/support/builders';
 import { FakeClock } from '../../tests/support/fake-clock';
+import { createMemoryErrorLog, fakeStoragePersistence } from '../../tests/support/fake-platform';
 import {
   createInMemoryLabelRepository,
   createInMemoryProjectRepository,
+  createInMemorySettingsRepository,
   createInMemoryTaskRepository,
 } from '../../tests/support/in-memory-repositories';
 import { App } from './App';
@@ -18,6 +20,9 @@ function renderApp() {
     projects: createInMemoryProjectRepository(clock),
     labels: createInMemoryLabelRepository(clock),
     haptics: { tick: vi.fn() },
+    settings: createInMemorySettingsRepository(),
+    storage: fakeStoragePersistence('granted'),
+    errorLog: createMemoryErrorLog(),
   });
   render(<App services={services} />);
   return services;
@@ -48,6 +53,13 @@ describe('App shell', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Gallery' })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Open dialog' }));
     expect(screen.getByRole('dialog', { name: 'Delete task?' })).toBeInTheDocument();
+  });
+
+  it('opens Settings from Browse', async () => {
+    renderApp();
+    fireEvent.click(screen.getByRole('link', { name: 'Browse' }));
+    fireEvent.click(screen.getByRole('link', { name: 'Settings' }));
+    expect(await screen.findByRole('heading', { level: 1, name: 'Settings' })).toBeInTheDocument();
   });
 });
 

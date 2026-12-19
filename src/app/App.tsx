@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'preact/compat';
 import { useMemo } from 'preact/hooks';
 import { Redirect, Route, Router, Switch } from 'wouter-preact';
 import { createTaskUseCases } from '@/application/usecases/tasks';
@@ -14,6 +15,11 @@ import type { Subscribe } from '@/shared/watch-signal';
 import { BottomNav, type BottomNavItem } from '@/ui/primitives/BottomNav';
 import { BrowseIcon, InboxIcon, TodayIcon, UpcomingIcon } from '@/ui/primitives/icons';
 import type { Services } from './composition-root';
+
+// Spec §12: settings loads as its own chunk, on demand.
+const SettingsScreen = lazy(() =>
+  import('@/features/settings/SettingsScreen').then((m) => ({ default: m.SettingsScreen })),
+);
 
 const tabs: BottomNavItem[] = [
   { href: '/inbox', label: t('nav.inbox'), Icon: InboxIcon },
@@ -37,6 +43,17 @@ export function App({ services }: { services: Services }) {
         <Route path="/today" component={TodayScreen} />
         <Route path="/upcoming" component={UpcomingScreen} />
         <Route path="/browse" component={BrowseScreen} />
+        <Route path="/settings">
+          <Suspense fallback={null}>
+            <SettingsScreen
+              settings={services.settings}
+              storage={services.storage}
+              errorLog={services.errorLog}
+              clock={services.clock}
+              appVersion={__APP_VERSION__}
+            />
+          </Suspense>
+        </Route>
         {galleryEnabled && <Route path="/gallery" component={GalleryScreen} />}
         <Route>
           <Redirect to="/today" replace />
