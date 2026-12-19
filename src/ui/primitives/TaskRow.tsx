@@ -1,5 +1,6 @@
 import { Checkbox, type PriorityLevel } from './Checkbox';
 import { CheckIcon } from './icons';
+import { LabelTag, type LabelTagProps } from './LabelTag';
 import { useSwipeRight } from './useSwipeRight';
 import styles from './TaskRow.module.css';
 
@@ -16,15 +17,34 @@ export interface TaskRowProps {
   overdue?: boolean;
   /** Project name, shown on the right. */
   project?: string;
+  /** Shown under the title. */
+  labels?: LabelTagProps[];
 }
 
 /** One task in a ListGroup. Renders an `<li>`. */
-export function TaskRow({ title, done, onToggle, onOpen, priority, meta, overdue, project }: TaskRowProps) {
+export function TaskRow({
+  title,
+  done,
+  onToggle,
+  onOpen,
+  priority,
+  meta,
+  overdue,
+  project,
+  labels,
+}: TaskRowProps) {
   const swipe = useSwipeRight(() => onToggle(!done));
   const body = (
     <>
       <span className={styles.title}>{title}</span>
       {meta && <span className={`${styles.meta} ${overdue ? styles.overdue : ''}`}>{meta}</span>}
+      {labels && labels.length > 0 && (
+        <span className={styles.labels}>
+          {labels.map((label) => (
+            <LabelTag key={label.name} {...label} />
+          ))}
+        </span>
+      )}
     </>
   );
   return (

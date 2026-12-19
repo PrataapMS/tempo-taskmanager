@@ -84,3 +84,7 @@
 .option[data-color='red'] {
   --swatch-color: var(--color-project-red);
 }
+
+.option[data-color='none'] {
+  --swatch-color: var(--color-text-muted);
+}

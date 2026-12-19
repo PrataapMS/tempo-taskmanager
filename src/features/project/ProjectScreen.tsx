@@ -4,6 +4,7 @@ import type { ProjectUseCases } from '@/application/usecases/projects';
 import type { TaskUseCases } from '@/application/usecases/tasks';
 import type { Id, Priority, Project, Task } from '@/domain';
 import { t } from '@/shared/i18n';
+import { useTaskLabels } from '@/shared/labels';
 import { NEW, useSheetRoute } from '@/shared/sheet-route';
 import { goToRoot } from '@/shared/sub-screen';
 import { useWatch } from '@/shared/watch-signal';
@@ -33,6 +34,7 @@ const PRIORITIES: Priority[] = [1, 2, 3, 4];
 export function ProjectScreen({ id, projects, tasks }: ProjectScreenProps) {
   const menu = useSheetRoute('project');
   const taskEditor = useSheetRoute('task');
+  const labelsOf = useTaskLabels();
   const [, navigate] = useLocation();
   const all = useWatch<Project[]>((cb) => projects.watch({}, cb), [projects]);
   const list = useWatch<Task[]>((cb) => tasks.watch({ projectId: id }, cb), [tasks, id]);
@@ -62,7 +64,8 @@ export function ProjectScreen({ id, projects, tasks }: ProjectScreenProps) {
       key={task.id}
       title={task.title}
       done={task.status === 'done'}
-      priority={task.priority < 4 ? task.priority : undefined}
+      priority={task.priority}
+      labels={labelsOf(task)}
       onToggle={(done) => void (done ? tasks.complete(task.id) : tasks.uncomplete(task.id))}
       onOpen={() => taskEditor.open(task.id)}
     />

@@ -52,3 +52,8 @@
 .mark[data-color='red'] {
   --mark-color: var(--color-project-red);
 }
+
+/* No colour set, as for a label that has none. */
+.mark[data-color='none'] {
+  --mark-color: var(--color-text-muted);
+}

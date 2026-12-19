@@ -77,4 +77,21 @@ describe('TaskRow swipe', () => {
     swipe(body, 30, 120);
     expect(onToggle).not.toHaveBeenCalled();
   });
+
+  it('shows each label by name, and announces every priority including P4', () => {
+    render(
+      <ul>
+        <TaskRow
+          title="Buy stamps"
+          done={false}
+          onToggle={() => {}}
+          priority={4}
+          labels={[{ name: 'errand', color: 'mint' }, { name: 'post' }]}
+        />
+      </ul>,
+    );
+    expect(screen.getByText('errand')).toBeInTheDocument();
+    expect(screen.getByText('post')).toBeInTheDocument();
+    expect(screen.getByRole('checkbox', { name: 'Buy stamps' })).toHaveAccessibleDescription('Priority 4');
+  });
 });

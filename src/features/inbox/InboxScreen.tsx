@@ -1,6 +1,7 @@
 import type { TaskUseCases } from '@/application/usecases/tasks';
 import type { Task } from '@/domain';
 import { t } from '@/shared/i18n';
+import { useTaskLabels } from '@/shared/labels';
 import { NEW, useSheetRoute } from '@/shared/sheet-route';
 import { useWatch } from '@/shared/watch-signal';
 import { Fab } from '@/ui/primitives/Button';
@@ -14,6 +15,7 @@ import styles from './InboxScreen.module.css';
 
 export function InboxScreen({ tasks }: { tasks: TaskUseCases }) {
   const editor = useSheetRoute('task');
+  const labelsOf = useTaskLabels();
   const inbox = useWatch<Task[]>((cb) => tasks.watch({ projectId: null }, cb), [tasks]);
 
   const row = (task: Task) => (
@@ -21,7 +23,8 @@ export function InboxScreen({ tasks }: { tasks: TaskUseCases }) {
       key={task.id}
       title={task.title}
       done={task.status === 'done'}
-      priority={task.priority < 4 ? task.priority : undefined}
+      priority={task.priority}
+      labels={labelsOf(task)}
       onToggle={(done) => void (done ? tasks.complete(task.id) : tasks.uncomplete(task.id))}
       onOpen={() => editor.open(task.id)}
     />

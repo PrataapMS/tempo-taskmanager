@@ -2,7 +2,7 @@ import { useId } from 'preact/hooks';
 import styles from './ColorPicker.module.css';
 
 export interface ColorOption {
-  /** A project colour name, such as 'mint'. */
+  /** A project colour name, such as 'mint', or 'none' for a neutral swatch. */
   value: string;
   label: string;
 }

@@ -1,7 +1,7 @@
 import styles from './ProjectMark.module.css';
 
 export interface ProjectMarkProps {
-  /** One of the project colour names; unknown names show violet. */
+  /** One of the project colour names, or 'none' for neutral; other names show violet. */
   color: string;
   emoji?: string;
 }

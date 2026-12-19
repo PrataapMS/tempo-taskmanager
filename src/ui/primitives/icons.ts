@@ -17,4 +17,5 @@ export {
   Archive as ArchiveIcon,
   ArchiveRestore as UnarchiveIcon,
   Trash2 as DeleteIcon,
+  Tag as TagIcon,
 } from 'lucide-preact';
