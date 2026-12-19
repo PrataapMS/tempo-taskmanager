@@ -1,4 +1,4 @@
-// Developer tool, routed only when flags.gallery is on (dev builds). Its sample text is not
+// Developer tool, routed only when galleryEnabled is on (dev builds). Its sample text is not
 // user-facing, so it stays inline instead of in the message file.
 import type { ComponentChildren } from 'preact';
 import { useState } from 'preact/hooks';
