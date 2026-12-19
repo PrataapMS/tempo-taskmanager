@@ -1,0 +1,51 @@
+/* Sits above the bottom bar and the add button, so it never covers either. */
+.region {
+  position: fixed;
+  z-index: 2;
+  inset-inline: 0;
+  bottom: calc(var(--size-tap) + var(--size-fab) + var(--space-10) + env(safe-area-inset-bottom));
+  display: flex;
+  justify-content: center;
+  padding-inline: var(--space-4);
+  pointer-events: none;
+}
+
+.snackbar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  max-width: calc(var(--size-content-max) - 2 * var(--space-4));
+  min-height: var(--size-row);
+  padding: var(--space-1) var(--space-1) var(--space-1) var(--space-4);
+  border-radius: var(--radius-card);
+  background: var(--color-surface-raised);
+  box-shadow: 0 var(--space-1) var(--space-4) var(--color-scrim);
+  color: var(--color-text);
+  pointer-events: auto;
+  animation: snackbar-in var(--motion-base) var(--ease-standard);
+}
+
+.message {
+  flex: 1;
+}
+
+.action {
+  flex: none;
+  min-width: var(--size-tap);
+  min-height: var(--size-tap);
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font: var(--type-label);
+  cursor: pointer;
+}
+
+@keyframes snackbar-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-4));
+  }
+}
