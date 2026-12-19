@@ -20,6 +20,9 @@
 - Tasks: create, edit, complete and delete from the Inbox. The task editor sheet has title, notes,
   project and priority, and Back closes it. Swipe a row right to complete it; completing gives a
   haptic tick where the device supports it.
+- Subtasks: add, rename, complete and delete them in the task editor of a saved task. The parent row
+  shows progress such as 1/3, and subtasks do not appear as rows of their own. Deleting or moving a
+  task takes its subtasks with it.
 - Settings, reached from Browse: theme (system, light, dark, AMOLED), 8 accent colours and text
   size 90 to 130%, applied before first paint on the next load; persistent storage status;
   export and import of a backup with a preview, Merge or Replace everything, and a reminder when

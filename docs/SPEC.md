@@ -41,7 +41,7 @@ Every feature below lands in exactly one iteration (section 11). The iteration n
 | Area | Feature | Behaviour | Iter. |
 |---|---|---|---|
 | Tasks | Basic task management | Create, edit, complete, delete with undo. Notes, priority P1 to P4. | 1 |
-| Tasks | Subtasks | Manual subtasks and checklists, shown as progress (0/1). | 1 |
+| Tasks | Subtasks | Manual subtasks and checklists, shown as progress (0/1) on the parent row. One level deep. A subtask has a title and a done state and always sits in its parent's project. Add, rename, complete and delete them in the editor of a saved task. | 1 |
 | Capture | Quick add | One-line entry with #project, @label, !priority. | 1 |
 | Projects | Active projects | Unlimited projects with colour and emoji. States: active, paused, archived. Only active ones show by default. | 1 |
 | Views | Inbox, Today, Upcoming, Browse | The four tabs from the reference screenshots, including the overdue group and week strip. | 1 |
@@ -196,6 +196,7 @@ interface Reminder { id: Id; kind: 'at' | 'before' | 'daily' | 'repeat'; offsetM
 - **Floating dates, absolute instants.** A due date is a local calendar date (“Friday”) and does not shift with time zone. Blocks and reminders are epoch milliseconds.
 - **Soft delete only.** Deleting sets `deletedAt`. The app purges tombstones older than 30 days each time it starts (a web app has no nightly job), in tasks, projects and labels.
 - **A project takes its tasks with it.** Deleting a project soft deletes its tasks in the same step, all with the project's `deletedAt`. Undo restores the project and exactly those tasks; tasks deleted earlier stay deleted. Tasks are never left pointing at a deleted project, and none are moved to the Inbox.
+- **A task takes its subtasks with it.** Deleting a task soft deletes its subtasks with the same `deletedAt`; undo restores the task and exactly those subtasks. Moving a task to another project moves its subtasks. Subtasks go one level deep.
 - **Fractional ordering.** `order` strings let a drag-and-drop reorder write one record, not the whole list.
 - **One write path.** Only repositories write to the database, and every write bumps `updatedAt` and `rev`. The one exception is restoring a backup: the backup repository writes records exactly as they are in the file, so a restore keeps the backup's checksum and Merge can compare `updatedAt` across devices.
 - **No secrets in tasks.** API keys live in the `settings` table and are excluded from backups by default.
