@@ -5,6 +5,7 @@ import { createAgendaUseCases } from '@/application/usecases/agenda';
 import { createBackupUseCases } from '@/application/usecases/backup';
 import { createLabelUseCases } from '@/application/usecases/labels';
 import { createProjectUseCases } from '@/application/usecases/projects';
+import { createQuickAddUseCases } from '@/application/usecases/quick-add';
 import { createTaskUseCases } from '@/application/usecases/tasks';
 import { BrowseScreen } from '@/features/browse/BrowseScreen';
 import { ExitPrompt } from '@/features/exit-prompt/ExitPrompt';
@@ -12,6 +13,7 @@ import { GalleryScreen } from '@/features/gallery/GalleryScreen';
 import { InboxScreen } from '@/features/inbox/InboxScreen';
 import { LabelEditor } from '@/features/label-editor/LabelEditor';
 import { LabelsScreen } from '@/features/labels/LabelsScreen';
+import { QuickAdd } from '@/features/quick-add/QuickAdd';
 import { ProjectScreen } from '@/features/project/ProjectScreen';
 import { ProjectEditor } from '@/features/project-editor/ProjectEditor';
 import { TaskEditor } from '@/features/task-editor/TaskEditor';
@@ -56,6 +58,10 @@ export function App({ services }: { services: Services }) {
   const backup = useMemo(() => createBackupUseCases(services), [services]);
   const projects = useMemo(() => createProjectUseCases(services), [services]);
   const labels = useMemo(() => createLabelUseCases(services), [services]);
+  const quickAdd = useMemo(
+    () => createQuickAddUseCases({ tasks, projects, labels }),
+    [tasks, projects, labels],
+  );
   const agenda = useMemo(() => createAgendaUseCases(services), [services]);
   const allLabels = useMemo<Subscribe<Label[]>>(() => (cb) => labels.watch({}, cb), [labels]);
   const allProjects = useMemo<Subscribe<Project[]>>(() => (cb) => projects.watch({}, cb), [projects]);
@@ -64,7 +70,11 @@ export function App({ services }: { services: Services }) {
       <LabelsProvider labels={allLabels}>
         <Switch>
           <Route path="/inbox">
-            <InboxScreen agenda={agenda} tasks={tasks} />
+            <InboxScreen
+              agenda={agenda}
+              tasks={tasks}
+              footer={<QuickAdd quickAdd={quickAdd} projects={allProjects} labels={allLabels} />}
+            />
           </Route>
           <Route path="/today">
             <TodayScreen agenda={agenda} tasks={tasks} />

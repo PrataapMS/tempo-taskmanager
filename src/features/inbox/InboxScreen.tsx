@@ -1,3 +1,4 @@
+import type { ComponentChildren } from 'preact';
 import { useState } from 'preact/hooks';
 import type { AgendaSnapshot, AgendaUseCases } from '@/application/usecases/agenda';
 import type { SubtaskProgress, TaskUseCases } from '@/application/usecases/tasks';
@@ -22,10 +23,12 @@ const RECENT_DONE = 10;
 export interface InboxScreenProps {
   agenda: AgendaUseCases;
   tasks: TaskUseCases;
+  /** Shown under the list; App passes the quick add bar, since features do not import each other. */
+  footer?: ComponentChildren;
 }
 
 /** Tasks with no project (spec §10), including any whose project has been deleted. */
-export function InboxScreen({ agenda, tasks }: InboxScreenProps) {
+export function InboxScreen({ agenda, tasks, footer }: InboxScreenProps) {
   const editor = useSheetRoute('task');
   const labelsOf = useTaskLabels();
   const [allDone, setAllDone] = useState(false);
@@ -89,6 +92,7 @@ export function InboxScreen({ agenda, tasks }: InboxScreenProps) {
           </ListGroup>
         )}
       </div>
+      {footer}
       <Fab label={t('task.add')} icon={AddIcon} onClick={() => editor.open(NEW)} />
     </Screen>
   );
