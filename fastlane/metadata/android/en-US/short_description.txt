@@ -1,0 +1,1 @@
+Offline-first task planner that breaks big tasks into steps and plans your day.
