@@ -696,7 +696,7 @@ A fake `Clock` is injected everywhere, so no test depends on the real time.
 
 - Initial JavaScript at most 150 KB gzipped. Calendar, planner and settings load as separate chunks on demand.
 - Largest content paint under 2 seconds on a throttled mid-range phone profile.
-- Lists are virtualised above 300 rows. Database queries use the indexes from section 4.
+- Lists are virtualised above 300 rows (`TaskList`, one window per group, with `@tanstack/virtual-core`). Database queries use the indexes from section 4.
 - Any computation over 50 ms (the planner, imports, backup) moves to a Web Worker.
 
 **Accessibility**

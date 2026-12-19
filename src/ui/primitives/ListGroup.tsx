@@ -1,6 +1,7 @@
 import type { ComponentChildren } from 'preact';
 import { useId } from 'preact/hooks';
 import styles from './ListGroup.module.css';
+import { TaskList } from './TaskList';
 
 export interface ListGroupProps {
   title: string;
@@ -24,10 +25,7 @@ export function ListGroup({ title, action, tone = 'default', children }: ListGro
         </h2>
         {action}
       </header>
-      {/* role="list" keeps list semantics in Safari, which drops them with list-style: none. */}
-      <ul className={styles.list} role="list">
-        {children}
-      </ul>
+      <TaskList>{children}</TaskList>
     </section>
   );
 }

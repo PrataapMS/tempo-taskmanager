@@ -52,6 +52,8 @@
   labels and priority as you type. Tap a chip to pick another or remove it. An unknown project stays
   in the title instead of being created; a new label is created. Dates and durations come in
   iteration 2.
+- Long lists: a group of more than 300 tasks only mounts the rows near the screen (via
+  `@tanstack/virtual-core`), so 500 tasks scroll smoothly. Shorter lists render as before.
 - CI: lint, types, layers, unit and end-to-end tests, licence and audit checks, Lighthouse, CodeQL,
   GitHub Pages deploy.
 

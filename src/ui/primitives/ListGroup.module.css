@@ -20,11 +20,3 @@
 .danger .title {
   color: var(--color-danger);
 }
-
-.list {
-  margin: 0;
-  padding: 0;
-  border-radius: var(--radius-card);
-  background: var(--color-surface);
-  list-style: none;
-}
