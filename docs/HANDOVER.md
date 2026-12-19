@@ -1,0 +1,59 @@
+# Handover
+
+Any session picks up work from this file. Read it after `CLAUDE.md` and before starting anything.
+
+## How sessions work
+
+- **One task, one session.** A task is one GitHub issue. Keep each session small so its context stays
+  small. Read only what the task needs: this file, the issue, the spec sections it names, and the code it
+  touches.
+- **Coordinator and task sessions.** A coordinator session picks the next tasks from the queue below and
+  starts each in a fresh sub-session (a sub-agent in its own git worktree), with a brief that points here
+  and names the issue. Tasks that touch separate areas run in parallel. The coordinator collects the
+  results, updates this file and starts the next wave. A session started by hand on one issue is a task
+  session too.
+- **Handover at the end of every session.**
+  - A task left unfinished gets a comment on its issue headed `Handover`: what is done, what is left,
+    decisions made, and the exact next step. The next session starts from that comment.
+  - The coordinator, or a task session that ran on its own, updates **State**, **Queue** and **Log**
+    below and commits that alone (`Update handover`). Task sessions that run in parallel do not edit this
+    file, to avoid conflicts. They report back to the coordinator instead.
+- **Pushing from a worktree.** Commit small steps on the worktree branch, then
+  `git fetch origin && git rebase origin/main`, run the checks again and `git push origin HEAD:main`. If
+  the push is rejected, fetch, rebase and check again. Never force-push.
+- **Questions for the user** go under **Waiting on the user**, never into a blocked session. Pick other
+  work meanwhile.
+
+## State
+
+- Iteration 1 (Core todo) is in progress. The scaffold is done (#1): toolchain, layering rules, domain
+  types and ports, Dexie schema v1, tokens and themes, the four-tab shell, CI, CodeQL, Pages deploy.
+- CI is green on `main`, and the app is live at https://prataapms.github.io/tempo-taskmanager/.
+
+## Queue
+
+Iteration 1, in waves. Every issue in a wave can run in parallel, and each wave needs the one before it.
+
+| Wave | Issues                                                                   | Area                           |
+| ---- | ------------------------------------------------------------------------ | ------------------------------ |
+| 1    | #2 design system primitives, #5 repositories                             | `src/ui`, `src/infrastructure` |
+| 2    | #6 tasks, #8 projects, #14 export and import, #15 settings with #3 theme | domain, features               |
+| 3    | #7 subtasks, #9 labels and priorities, #12 undo, #13 the four screens    | features                       |
+| 4    | #10 quick add (needs projects, labels, priorities)                       | domain parser, features        |
+| 5    | #17 iteration 1 acceptance gate                                          | tests                          |
+
+## Waiting on the user
+
+- **Licence** (#59): MIT, Apache-2.0 or GPL-3.0. The repo is public with no licence until this is
+  decided.
+- **Dependabot major bumps**: PRs #4, #11, #16 and #26 (stylelint-config-standard 41, TypeScript 7,
+  stylelint 18, jsdom 31) need review.
+- **Failed Dependabot security-update runs** for dev-only packages (glob, tar, minimatch, css-what): not
+  investigated yet.
+
+## Log
+
+Newest first, one line per session.
+
+- 2026-12-19: Added this handover process. Started wave 1 (#2, #5).
+- 2026-12-19: Scaffold, CI, hosting, repo protection, 56 issues on the board (#1).
