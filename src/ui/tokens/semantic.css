@@ -35,35 +35,36 @@
   --color-bg: light-dark(var(--p-black), var(--p-black));
 }
 
+/* Not limited to :root, so a swatch with its own data-accent previews that accent. */
 :root,
-:root[data-accent='violet'] {
+[data-accent='violet'] {
   --color-accent: light-dark(var(--p-violet-light), var(--p-violet-dark));
 }
 
-:root[data-accent='coral'] {
+[data-accent='coral'] {
   --color-accent: light-dark(var(--p-coral-light), var(--p-coral-dark));
 }
 
-:root[data-accent='mint'] {
+[data-accent='mint'] {
   --color-accent: light-dark(var(--p-mint-light), var(--p-mint-dark));
 }
 
-:root[data-accent='sky'] {
+[data-accent='sky'] {
   --color-accent: light-dark(var(--p-sky-light), var(--p-sky-dark));
 }
 
-:root[data-accent='pink'] {
+[data-accent='pink'] {
   --color-accent: light-dark(var(--p-pink-light), var(--p-pink-dark));
 }
 
-:root[data-accent='lime'] {
+[data-accent='lime'] {
   --color-accent: light-dark(var(--p-lime-light), var(--p-lime-dark));
 }
 
-:root[data-accent='amber'] {
+[data-accent='amber'] {
   --color-accent: light-dark(var(--p-amber-light), var(--p-amber-dark));
 }
 
-:root[data-accent='red'] {
+[data-accent='red'] {
   --color-accent: light-dark(var(--p-red-light), var(--p-red-dark));
 }
