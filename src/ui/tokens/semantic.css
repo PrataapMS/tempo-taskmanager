@@ -20,6 +20,7 @@
   --color-priority-2: var(--color-warning);
   --color-priority-3: light-dark(var(--p-sky-light), var(--p-sky-dark));
   --color-priority-4: var(--color-text-muted);
+  --color-scrim: color-mix(in srgb, var(--p-black) 55%, transparent); /* behind dialogs, not tested */
 }
 
 :root[data-mode='light'] {
