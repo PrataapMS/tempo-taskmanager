@@ -10,6 +10,7 @@ import { goToRoot } from '@/shared/sub-screen';
 import { useWatch } from '@/shared/watch-signal';
 import { Fab, IconButton } from '@/ui/primitives/Button';
 import { Chip } from '@/ui/primitives/Chip';
+import { burstConfetti } from '@/ui/primitives/confetti';
 import { EmptyState } from '@/ui/primitives/EmptyState';
 import { AddIcon, MoreIcon } from '@/ui/primitives/icons';
 import { ListGroup } from '@/ui/primitives/ListGroup';
@@ -67,7 +68,11 @@ export function ProjectScreen({ id, projects, tasks }: ProjectScreenProps) {
       done={task.status === 'done'}
       priority={task.priority}
       labels={labelsOf(task)}
-      onToggle={(done) => void (done ? tasks.complete(task.id) : tasks.uncomplete(task.id))}
+      onToggle={(done) => {
+        if (!done) return void tasks.uncomplete(task.id);
+        void tasks.complete(task.id);
+        if (task.priority === 1) burstConfetti(); // spec §9
+      }}
       onOpen={() => taskEditor.open(task.id)}
       progress={progress.value?.[task.id]}
     />

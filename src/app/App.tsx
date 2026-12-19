@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'preact/compat';
 import { useMemo } from 'preact/hooks';
 import { Redirect, Route, Router, Switch } from 'wouter-preact';
+import { createAgendaUseCases } from '@/application/usecases/agenda';
 import { createBackupUseCases } from '@/application/usecases/backup';
 import { createLabelUseCases } from '@/application/usecases/labels';
 import { createProjectUseCases } from '@/application/usecases/projects';
@@ -46,6 +47,7 @@ export function App({ services }: { services: Services }) {
   const backup = useMemo(() => createBackupUseCases(services), [services]);
   const projects = useMemo(() => createProjectUseCases(services), [services]);
   const labels = useMemo(() => createLabelUseCases(services), [services]);
+  const agenda = useMemo(() => createAgendaUseCases(services), [services]);
   const allLabels = useMemo<Subscribe<Label[]>>(() => (cb) => labels.watch({}, cb), [labels]);
   const allProjects = useMemo<Subscribe<Project[]>>(() => (cb) => projects.watch({}, cb), [projects]);
   return (
@@ -53,10 +55,14 @@ export function App({ services }: { services: Services }) {
       <LabelsProvider labels={allLabels}>
         <Switch>
           <Route path="/inbox">
-            <InboxScreen tasks={tasks} />
+            <InboxScreen agenda={agenda} tasks={tasks} />
           </Route>
-          <Route path="/today" component={TodayScreen} />
-          <Route path="/upcoming" component={UpcomingScreen} />
+          <Route path="/today">
+            <TodayScreen agenda={agenda} tasks={tasks} />
+          </Route>
+          <Route path="/upcoming">
+            <UpcomingScreen agenda={agenda} tasks={tasks} />
+          </Route>
           <Route path="/browse">
             <BrowseScreen projects={projects} />
           </Route>

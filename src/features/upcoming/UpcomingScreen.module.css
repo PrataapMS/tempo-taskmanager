@@ -1,0 +1,9 @@
+/* A day picked in the week strip scrolls into view clear of the top edge. */
+.day {
+  scroll-margin-top: var(--space-4);
+}
+
+/* Room for the floating add button below the last row. */
+.content {
+  padding-bottom: calc(var(--size-fab) + var(--space-4));
+}
