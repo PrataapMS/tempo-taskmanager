@@ -72,6 +72,7 @@ describe.each(modes)('$name mode', ({ side, bg: bgOverride }) => {
 });
 
 it('covers all 8 accents from the spec', () => {
+  expect(accents).toHaveLength(8);
   expect(new Set(accents)).toEqual(
     new Set(['violet', 'coral', 'mint', 'sky', 'pink', 'lime', 'amber', 'red']),
   );
