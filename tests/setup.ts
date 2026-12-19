@@ -1,9 +1,12 @@
 import '@testing-library/jest-dom/vitest';
 import 'fake-indexeddb/auto';
-import { cleanup } from '@testing-library/preact';
+import { act, cleanup } from '@testing-library/preact';
 import { afterEach } from 'vitest';
 
-afterEach(cleanup);
+// Preact 11 defers passive-effect cleanups of unmounted components to a timer. If it fires after jsdom
+// is torn down, wouter's unsubscribe throws "removeEventListener is not defined". Unmounting inside
+// act() makes Preact run those cleanups before the test ends.
+afterEach(() => act(cleanup));
 
 // jsdom has no modal <dialog>. Minimal stand-in: real browsers also trap focus and make the page inert.
 if (typeof HTMLDialogElement !== 'undefined' && !HTMLDialogElement.prototype.showModal) {
