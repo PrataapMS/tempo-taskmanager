@@ -25,6 +25,8 @@
   export and import of a backup with a preview, Merge or Replace everything, and a reminder when
   there has been no backup for 14 days; a local error log of the last 200 errors with a copy-report
   button that leaves out API keys; version, licence, source link and third-party licences.
+- Back on a tab with nothing open asks "Exit Tempo?" instead of stepping through earlier tabs.
+  Switching tabs no longer adds history entries; Back still closes an open sheet first.
 - CI: lint, types, layers, unit and end-to-end tests, licence and audit checks, Lighthouse, CodeQL,
   GitHub Pages deploy.
 

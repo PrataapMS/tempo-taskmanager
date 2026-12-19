@@ -534,6 +534,9 @@ The bottom bar keeps the four tabs from the reference screenshots: **Inbox, Toda
 **Navigation rules**
 
 - Every sheet and dialog is a route, so the Android back button and the browser back button close it in the expected order. A sheet route is a search parameter on the screen behind it (`/inbox?task=<id>`, `?task=new`); opening it pushes a history entry and closing it goes back.
+- Tabs replace the history entry instead of pushing one, so Back never walks through previously visited tabs.
+- Back on a screen with nothing open asks **Exit Tempo?** (Stay / Exit) instead of leaving. Stay keeps the current tab, and the next Back asks again. Exit leaves the app: on Android through the Capacitor App plugin (`exitApp`), on the web by going back past the app's history entries, so an installed app closes or returns to the launcher and a browser tab goes back to the previous site. This confirm is the one dialog that is not a route, since it appears at the bottom of the app's history. Back from a deep-linked sheet (opened from a link, with no entry of its own) only closes the sheet.
+- The behaviour sits behind the `AppLifecycle` port (`onBack`, `stay`, `exit`). The web adapter marks the current entry as the base and pushes one guard entry on top; Back from the guard lands on the base, which asks. Browsers skip history entries added without a user gesture (Chrome's history manipulation intervention), so the guard is pushed on the first tap or key press, and again on Stay. Limits on the web: before the first interaction, and right after Back closes a deep-linked sheet, Back leaves the app without asking. When the app is the first history entry (an installed app, or a new tab opened on a link) Exit tries `window.close()`, which browsers may refuse; then the next system Back leaves.
 - Deep links: `/task/:id`, `/project/:id`, `/add?title=...&notes=...`. The last one is the target for sharing text from other apps into the Inbox.
 - The app restores the last tab and scroll position after being killed.
 
@@ -726,7 +729,7 @@ All user-facing strings come from a message file. Dates and numbers use the devi
 **Android app with Capacitor**
 
 - The same build output is wrapped as a native Android project. Web code stays the single source of truth; native code is limited to platform adapters.
-- Plugins needed: local notifications, haptics, filesystem or a folder-picker for backups, app lifecycle (back button), secure storage for the AI key, and a share-target intent. If no suitable open-source plugin exists for the share target, write a small one.
+- Plugins needed: local notifications, haptics, filesystem or a folder-picker for backups, app lifecycle (back button and exit, behind the `AppLifecycle` port, §10), secure storage for the AI key, and a share-target intent. If no suitable open-source plugin exists for the share target, write a small one.
 - Build flavour `foss`: no Firebase, no Google Play Services, no analytics, no proprietary libraries. Run the licence scan against the native dependencies too.
 - Sign releases with your own keystore. Back it up offline; losing it means users cannot update.
 - Platform differences are handled by adapters chosen at startup (`Notifier`, `BackupStore`, `SecretStore`, `Share`). Features never check “am I on Android”.
