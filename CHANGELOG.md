@@ -31,6 +31,10 @@
   archived ones. The project screen groups tasks by priority, and its menu edits, pauses, archives or
   deletes the project. Deleting a project deletes its tasks with it.
 - Deleted tasks, projects and labels are removed for good 30 days after deletion, when the app starts.
+- Labels with a name and an optional colour. Browse, Labels lists them and its sheet creates, renames,
+  recolours or deletes one; names are unique ignoring case. The task editor tags a task with any
+  labels, and task rows show them by name. Priorities P1 to P4 show on every row by ring colour and
+  thickness, and the checkbox announces "Priority N" to screen readers, P4 included.
 - CI: lint, types, layers, unit and end-to-end tests, licence and audit checks, Lighthouse, CodeQL,
   GitHub Pages deploy.
 

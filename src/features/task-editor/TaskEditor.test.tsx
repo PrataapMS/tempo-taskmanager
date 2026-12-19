@@ -1,21 +1,29 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/preact';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/preact';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createTaskUseCases } from '@/application/usecases/tasks';
-import type { Project, Task } from '@/domain';
-import { aProject, aTask } from '../../../tests/support/builders';
+import type { Label, Project, Task } from '@/domain';
+import { aLabel, aProject, aTask } from '../../../tests/support/builders';
 import { FakeClock } from '../../../tests/support/fake-clock';
 import {
+  createInMemoryLabelRepository,
   createInMemoryProjectRepository,
   createInMemoryTaskRepository,
 } from '../../../tests/support/in-memory-repositories';
 import { TaskEditor } from './TaskEditor';
 
-function setup(seed: Task[] = [], projectSeed: Project[] = []) {
+function setup(seed: Task[] = [], projectSeed: Project[] = [], labelSeed: Label[] = []) {
   const clock = new FakeClock(1000);
   const repo = createInMemoryTaskRepository(clock, seed);
   const projectRepo = createInMemoryProjectRepository(clock, projectSeed);
+  const labelRepo = createInMemoryLabelRepository(clock, labelSeed);
   const tasks = createTaskUseCases({ tasks: repo, clock, haptics: { tick: vi.fn() } });
-  render(<TaskEditor tasks={tasks} projects={(cb) => projectRepo.watch({}, cb)} />);
+  render(
+    <TaskEditor
+      tasks={tasks}
+      projects={(cb) => projectRepo.watch({}, cb)}
+      labels={(cb) => labelRepo.watch({}, cb)}
+    />,
+  );
   return { repo };
 }
 
@@ -68,6 +76,39 @@ describe('TaskEditor', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(location.search).toBe(''));
     expect(await repo.get(task.id)).toMatchObject({ title: 'Call the bank', projectId: home.id });
+  });
+
+  it('hides the labels field until a label exists', async () => {
+    openAt('?task=new');
+    setup();
+    await screen.findByRole('textbox', { name: 'Title' });
+    expect(screen.queryByRole('group', { name: 'Labels' })).not.toBeInTheDocument();
+  });
+
+  it('adds and removes labels on a task', async () => {
+    const errand = aLabel({ name: 'errand' });
+    const phone = aLabel({ name: 'phone' });
+    const task = aTask({ title: 'Call bank', labelIds: [errand.id] });
+    openAt(`?task=${task.id}`);
+    const { repo } = setup([task], [], [errand, phone]);
+    const group = await screen.findByRole('group', { name: 'Labels' });
+    expect(within(group).getByRole('button', { name: 'errand' })).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.click(within(group).getByRole('button', { name: 'phone' }));
+    fireEvent.click(within(group).getByRole('button', { name: 'errand' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(location.search).toBe(''));
+    expect((await repo.get(task.id))?.labelIds).toEqual([phone.id]);
+  });
+
+  it('creates a task with labels', async () => {
+    const errand = aLabel({ name: 'errand' });
+    openAt('?task=new');
+    const { repo } = setup([], [], [errand]);
+    fireEvent.input(screen.getByRole('textbox', { name: 'Title' }), { target: { value: 'Buy stamps' } });
+    fireEvent.click(await screen.findByRole('button', { name: 'errand' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(location.search).toBe(''));
+    expect(await repo.list({})).toMatchObject([{ title: 'Buy stamps', labelIds: [errand.id] }]);
   });
 
   it('deletes a task', async () => {

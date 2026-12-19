@@ -8,7 +8,7 @@ import { subScreenState } from '@/shared/sub-screen';
 import { useWatch } from '@/shared/watch-signal';
 import { IconButton } from '@/ui/primitives/Button';
 import { EmptyState } from '@/ui/primitives/EmptyState';
-import { AddIcon, ChevronRightIcon, SettingsIcon } from '@/ui/primitives/icons';
+import { AddIcon, ChevronRightIcon, SettingsIcon, TagIcon } from '@/ui/primitives/icons';
 import { ListGroup } from '@/ui/primitives/ListGroup';
 import { ProjectMark } from '@/ui/primitives/ProjectMark';
 import { Screen } from '@/ui/primitives/Screen';
@@ -60,6 +60,13 @@ export function BrowseScreen({ projects }: { projects: ProjectUseCases }) {
         <EmptyState title={t(`browse.empty.${state}.title`)} body={t(`browse.empty.${state}.body`)} />
       )}
       <ul className={styles.list} role="list">
+        <li>
+          <Link href="/labels" state={subScreenState()} className={styles.row}>
+            <TagIcon size={24} aria-hidden="true" />
+            <span className={styles.label}>{t('browse.labels')}</span>
+            <ChevronRightIcon size={20} aria-hidden="true" />
+          </Link>
+        </li>
         <li>
           <Link href="/settings" state={subScreenState()} className={styles.row}>
             <SettingsIcon size={24} aria-hidden="true" />

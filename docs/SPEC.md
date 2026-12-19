@@ -479,7 +479,7 @@ AMOLED mode sets `--color-bg` to pure black. Semantic colours: success `#4ADE9A`
 
 Project colours reuse the 8 accents by name (`Project.color` is `'violet'`, `'coral'` and so on; tokens `--color-project-<name>`). A project keeps its colour whatever the app accent is, and every project colour passes 3:1 as an icon. `Project.emoji` holds at most one emoji.
 
-Priority colours map to tokens: P1 red, P2 amber, P3 blue, P4 neutral. Colour is never the only signal; priority also shows as a ring thickness and a label for screen readers.
+Priority colours map to tokens: P1 red, P2 amber, P3 blue, P4 neutral. Colour is never the only signal; priority also shows as a ring thickness (4, 3, 2.5 and 2 px) and a label for screen readers, on every task row including P4. Labels use the same 8 colour names, or none (a neutral dot), and always show their name next to the dot.
 
 **Typography: big enough to read one-handed**
 
@@ -524,9 +524,10 @@ The bottom bar keeps the four tabs from the reference screenshots: **Inbox, Toda
 | Inbox | Tasks with no project. Quick add at the bottom. | 1 |
 | Today | Streak and progress ring, overdue group with Reschedule, today’s tasks, empty state. From iteration 4: a “Plan my day” card. | 1 |
 | Upcoming | Week strip, overdue group, tasks by day. A switch in the header chooses List, Day, Week or Month. | 1 (list), 3 (calendar) |
-| Browse | Search, Filters and Labels, Reporting, My Projects with Active, Paused and Archived, Planner entry, Settings. Active projects show by default; a switch shows paused or archived ones. Paused and archived projects are also left out of the task editor's project list. | 1 |
+| Browse | Search, Filters and Labels, Reporting, My Projects with Active, Paused and Archived, Planner entry, Settings. Active projects show by default; a switch shows paused or archived ones. Paused and archived projects are also left out of the task editor's project list. In iteration 1 Labels is a row that opens the Labels screen (`/labels`). | 1 |
 | Project | Tasks grouped by priority (and by date from iteration 2, when due dates arrive), project menu (name, colour, emoji, pause or resume, archive or unarchive, delete). The menu is the project editor sheet (`?project=<id>`); delete asks first. A task added here starts in the project. | 1 |
 | Task editor (sheet) | Title, notes, project, date and time, duration, complexity, priority, labels, reminders, subtasks, Break down button. | 1, grows each iteration |
+| Labels | Every label sorted by name, each with its colour dot. A row opens the label editor sheet (`?label=<id>`; `?label=new` adds one): name (unique, ignoring case), optional colour from the 8 project colours, delete asks first. Deleting is a soft delete; tasks keep the id, so a restored label returns on them. | 1 |
 | Quick add (sheet) | One line with live chips for what it parsed (date, #project, @label, !priority, duration). | 1 |
 | Filters | Saved queries with a live result list and a query builder. | 2 |
 | Plan my day (sheet) | Proposed blocks with a reason on each, Accept all, per-block accept or skip, and what changed since last time. | 4 |
