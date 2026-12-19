@@ -15,6 +15,7 @@
     "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.node.json",
     "lint": "eslint . && stylelint \"src/**/*.css\"",
     "lint:layers": "depcruise src --config .dependency-cruiser.cjs",
+    "lint:private": "node scripts/check-private-info.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "vitest run",
@@ -23,7 +24,7 @@
     "test:contrast": "vitest run tests/contrast.test.ts",
     "test:e2e": "playwright test",
     "licenses": "license-checker-rseidelsohn --excludePrivatePackages --onlyAllow \"MIT;MIT-0;ISC;Apache-2.0;BSD-2-Clause;BSD-3-Clause;0BSD;BlueOak-1.0.0;MPL-2.0;CC0-1.0;CC-BY-3.0;CC-BY-4.0;OFL-1.1;Python-2.0;Unlicense;LGPL-3.0-or-later\"",
-    "check": "npm run typecheck && npm run lint && npm run lint:layers && npm run format:check && npm test"
+    "check": "npm run typecheck && npm run lint && npm run lint:layers && npm run lint:private && npm run format:check && npm test"
   },
   "dependencies": {
     "@fontsource-variable/plus-jakarta-sans": "^5.3.1",

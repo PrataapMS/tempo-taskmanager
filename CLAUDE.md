@@ -67,6 +67,9 @@ Offline-first task planner (Preact + TypeScript PWA, later wrapped with Capacito
 - Never render imported or AI text as HTML (`dangerouslySetInnerHTML`, `innerHTML` are lint errors).
 - No analytics, no telemetry. API keys never go into logs, error reports or default backups.
 - Pin GitHub Actions to commit SHAs. Keep `npm audit --omit=dev` clean.
+- Nothing machine-local or private goes to GitHub (files, commit messages, issues, PRs): no home-folder
+  paths, key or credential file names, other accounts, emails, or session notes. Only task changes.
+  `npm run lint:private` fails on local paths and key file names.
 
 ## Checks before every commit
 
