@@ -15,3 +15,4 @@ export type { SettingsRepository, Settings, SettingKey } from './settings-reposi
 export { parseSetting, settingSchemas } from './settings-repository';
 export type { StoragePersistence, PersistenceState } from './storage-persistence';
 export type { ErrorLog, ErrorEntry } from './error-log';
+export type { AppLifecycle } from './app-lifecycle';
