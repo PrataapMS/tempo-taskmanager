@@ -56,21 +56,21 @@ that thinking with you, and it works without an account, a server or an AI subsc
 
 ## Features
 
-| Feature                                                                     | Status                                                                                               |
-| --------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| Inbox, Today, Upcoming and Browse tabs                                      | 🟡 Shell ready, content in [iteration 1](https://github.com/PrataapMS/tempo-taskmanager/milestone/1) |
-| Light, dark, system and AMOLED themes, 8 accent colours, text size          | ✅ Available in Settings                                                                             |
-| Installable, offline-first PWA                                              | ✅ Available                                                                                         |
-| Tasks, subtasks, projects, labels, priorities, undo                         | 🟡 Tasks with notes, priorities, labels and subtasks, projects, undo; the rest in iteration 1        |
-| Quick add with `#project`, `@label`, `!priority`                            | 🔜 Iteration 1                                                                                       |
-| Backup and restore as one JSON file                                         | ✅ Export and import in Settings, with a 14-day reminder                                             |
-| Natural-language dates (_"call bank tomorrow 5pm"_), recurrence, durations  | 🔜 [Iteration 2](https://github.com/PrataapMS/tempo-taskmanager/milestone/2)                         |
-| Saved filters, reminders, daily snapshots, Todoist import                   | 🔜 Iteration 2                                                                                       |
-| Day, week and month calendar, time blocking, ICS busy times, overdue triage | 🔜 [Iteration 3](https://github.com/PrataapMS/tempo-taskmanager/milestone/3)                         |
-| Smart planner: Plan my day, re-planning, estimate learning, reporting       | 🔜 [Iteration 4](https://github.com/PrataapMS/tempo-taskmanager/milestone/4)                         |
-| AI breakdown with your own Gemini or OpenAI-compatible key                  | 🔜 [Iteration 5](https://github.com/PrataapMS/tempo-taskmanager/milestone/5)                         |
-| Android app: exact alarms, share to Inbox, widget, folder backups           | 🔜 [Iteration 6](https://github.com/PrataapMS/tempo-taskmanager/milestone/6)                         |
-| Onboarding, accessibility audit, F-Droid release                            | 🔜 [Iteration 7](https://github.com/PrataapMS/tempo-taskmanager/milestone/7)                         |
+| Feature                                                                     | Status                                                                                        |
+| --------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| Inbox, Today, Upcoming and Browse tabs                                      | ✅ Available; due dates to fill Today and Upcoming come in iteration 2                        |
+| Light, dark, system and AMOLED themes, 8 accent colours, text size          | ✅ Available in Settings                                                                      |
+| Installable, offline-first PWA                                              | ✅ Available                                                                                  |
+| Tasks, subtasks, projects, labels, priorities, undo                         | 🟡 Tasks with notes, priorities, labels and subtasks, projects, undo; the rest in iteration 1 |
+| Quick add with `#project`, `@label`, `!priority`                            | 🔜 Iteration 1                                                                                |
+| Backup and restore as one JSON file                                         | ✅ Export and import in Settings, with a 14-day reminder                                      |
+| Natural-language dates (_"call bank tomorrow 5pm"_), recurrence, durations  | 🔜 [Iteration 2](https://github.com/PrataapMS/tempo-taskmanager/milestone/2)                  |
+| Saved filters, reminders, daily snapshots, Todoist import                   | 🔜 Iteration 2                                                                                |
+| Day, week and month calendar, time blocking, ICS busy times, overdue triage | 🔜 [Iteration 3](https://github.com/PrataapMS/tempo-taskmanager/milestone/3)                  |
+| Smart planner: Plan my day, re-planning, estimate learning, reporting       | 🔜 [Iteration 4](https://github.com/PrataapMS/tempo-taskmanager/milestone/4)                  |
+| AI breakdown with your own Gemini or OpenAI-compatible key                  | 🔜 [Iteration 5](https://github.com/PrataapMS/tempo-taskmanager/milestone/5)                  |
+| Android app: exact alarms, share to Inbox, widget, folder backups           | 🔜 [Iteration 6](https://github.com/PrataapMS/tempo-taskmanager/milestone/6)                  |
+| Onboarding, accessibility audit, F-Droid release                            | 🔜 [Iteration 7](https://github.com/PrataapMS/tempo-taskmanager/milestone/7)                  |
 
 Every iteration ships a complete, usable app. Follow progress on the
 [**Tempo roadmap**](https://github.com/users/PrataapMS/projects/6) board.

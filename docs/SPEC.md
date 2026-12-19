@@ -506,7 +506,7 @@ Font: Plus Jakarta Sans (variable, open licence), self-hosted and subset so it w
 
 - Completing a task pops the check and gives a small haptic tick.
 - Clearing Today, or finishing a P1 task, fires a short confetti burst (about 30 particles, under a second).
-- A streak counter in the Today header counts days with at least one completed task. One free skip day per week so it never punishes.
+- A streak counter in the Today header counts days with at least one completed task. One free skip day per week (Monday to Sunday) so it never punishes, and today only adds to the streak until the day is over.
 - A progress ring shows “4 of 7 done”.
 - Empty states use original line-art illustrations and short, kind microcopy.
 
@@ -522,10 +522,10 @@ The bottom bar keeps the four tabs from the reference screenshots: **Inbox, Toda
 
 | Screen | Purpose and main elements | Iter. |
 |---|---|---|
-| Inbox | Tasks with no project. Quick add at the bottom. | 1 |
-| Today | Streak and progress ring, overdue group with Reschedule, today’s tasks, empty state. From iteration 4: a “Plan my day” card. | 1 |
-| Upcoming | Week strip, overdue group, tasks by day. A switch in the header chooses List, Day, Week or Month. | 1 (list), 3 (calendar) |
-| Browse | Search, Filters and Labels, Reporting, My Projects with Active, Paused and Archived, Planner entry, Settings. Active projects show by default; a switch shows paused or archived ones. Paused and archived projects are also left out of the task editor's project list. In iteration 1 Labels is a row that opens the Labels screen (`/labels`). | 1 |
+| Inbox | Tasks with no project, including a task whose project was deleted (restored on its own afterwards). Quick add at the bottom. The Completed group shows the 10 most recent until the user asks for all. | 1 |
+| Today | Streak and progress ring, overdue group with Reschedule, today’s tasks, empty state. From iteration 4: a “Plan my day” card. The ring counts tasks completed today against those plus the open overdue and due-today tasks; a Done today group lists them. Tasks in paused or archived projects, and subtasks, stay out of Today and Upcoming. Due dates are set from the editor from iteration 2, so in iteration 1 dated tasks arrive only by import, and Reschedule (which needs the date picker) arrives with them. | 1 |
+| Upcoming | Week strip, overdue group, tasks by day. A switch in the header chooses List, Day, Week or Month. The list shows one group per day that has open tasks. The strip shows the seven days from today; a day with tasks jumps to its group, and a day without any cannot be picked. | 1 (list), 3 (calendar) |
+| Browse | Search, Filters and Labels, Reporting, My Projects with Active, Paused and Archived, Planner entry, Settings. Active projects show by default; a switch shows paused or archived ones. Paused and archived projects are also left out of the task editor's project list. In iteration 1 Labels is a row that opens the Labels screen (`/labels`). Search and Filters arrive in iteration 2, Reporting and the Planner entry in iteration 4. | 1 |
 | Project | Tasks grouped by priority (and by date from iteration 2, when due dates arrive), project menu (name, colour, emoji, pause or resume, archive or unarchive, delete). The menu is the project editor sheet (`?project=<id>`); delete asks first. A task added here starts in the project. | 1 |
 | Task editor (sheet) | Title, notes, project, date and time, duration, complexity, priority, labels, reminders, subtasks, Break down button. | 1, grows each iteration |
 | Labels | Every label sorted by name, each with its colour dot. A row opens the label editor sheet (`?label=<id>`; `?label=new` adds one): name (unique, ignoring case), optional colour from the 8 project colours, delete asks first. Deleting is a soft delete; tasks keep the id, so a restored label returns on them. | 1 |
@@ -543,8 +543,8 @@ The bottom bar keeps the four tabs from the reference screenshots: **Inbox, Toda
 - Tabs replace the history entry instead of pushing one, so Back never walks through previously visited tabs. A sub-screen opened from a tab (a project, Settings) pushes, so Back returns to the tab; switching tabs from a sub-screen first drops its entries.
 - Back on a screen with nothing open asks **Exit Tempo?** (Stay / Exit) instead of leaving. Stay keeps the current tab, and the next Back asks again. Exit leaves the app: on Android through the Capacitor App plugin (`exitApp`), on the web by going back past the app's history entries, so an installed app closes or returns to the launcher and a browser tab goes back to the previous site. This confirm is the one dialog that is not a route, since it appears at the bottom of the app's history. Back from a deep-linked sheet (opened from a link, with no entry of its own) only closes the sheet.
 - The behaviour sits behind the `AppLifecycle` port (`onBack`, `stay`, `exit`). The web adapter marks the current entry as the base and pushes one guard entry on top; Back from the guard lands on the base, which asks. Browsers skip history entries added without a user gesture (Chrome's history manipulation intervention), so the guard is pushed on the first tap or key press, and again on Stay. Limits on the web: before the first interaction, and right after Back closes a deep-linked sheet, Back leaves the app without asking. When the app is the first history entry (an installed app, or a new tab opened on a link) Exit tries `window.close()`, which browsers may refuse; then the next system Back leaves.
-- Deep links: `/task/:id`, `/project/:id`, `/add?title=...&notes=...`. The last one is the target for sharing text from other apps into the Inbox.
-- The app restores the last tab and scroll position after being killed.
+- Deep links: `/task/:id`, `/project/:id`, `/add?title=...&notes=...`. `/task/:id` opens the task's editor over the Inbox (`/inbox?task=<id>`). The last one is the target for sharing text from other apps into the Inbox.
+- The app restores the last tab and scroll position after being killed. Both are kept in `localStorage` (`tempo.place`), because the start route is picked before the first render; each tab also gets its own scroll position back when the user returns to it.
 
 **Key interactions**
 

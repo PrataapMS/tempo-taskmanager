@@ -40,6 +40,14 @@
   thickness, and the checkbox announces "Priority N" to screen readers, P4 included.
 - Undo: completing or deleting a task, deleting a project and moving a project each show an Undo
   snackbar for 6 seconds.
+- Today: overdue and due-today tasks with their project, a Done today group, a progress ring, a
+  streak of days with a completed task (one skipped day a week is forgiven) and kind empty states.
+  Upcoming: a week strip that jumps to a day, an overdue group and open tasks by day. Tasks in paused
+  or archived projects stay out of both. Finishing a P1 task or clearing Today fires a short confetti
+  burst, skipped with reduced motion.
+- The Inbox also shows tasks whose project was deleted, and its Completed group shows the latest 10
+  until you ask for all. `/task/<id>` links open the task.
+- The app reopens on the last tab at the same scroll position.
 - CI: lint, types, layers, unit and end-to-end tests, licence and audit checks, Lighthouse, CodeQL,
   GitHub Pages deploy.
 
