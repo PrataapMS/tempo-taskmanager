@@ -23,8 +23,8 @@
     "test:coverage": "vitest run --coverage",
     "test:contrast": "vitest run tests/contrast.test.ts",
     "test:e2e": "playwright test",
-    "licenses": "license-checker-rseidelsohn --excludePrivatePackages --onlyAllow \"MIT;MIT-0;ISC;Apache-2.0;BSD-2-Clause;BSD-3-Clause;0BSD;BlueOak-1.0.0;MPL-2.0;CC0-1.0;CC-BY-3.0;CC-BY-4.0;OFL-1.1;Python-2.0;Unlicense;LGPL-3.0-or-later\"",
-    "licenses:notice": "license-checker-rseidelsohn --production --excludePrivatePackages --plainVertical --out public/third-party-licenses.txt",
+    "licenses": "node scripts/check-licenses.mjs",
+    "licenses:notice": "node scripts/write-license-notice.mjs public/third-party-licenses.txt",
     "check": "npm run typecheck && npm run lint && npm run lint:layers && npm run lint:private && npm run format:check && npm test"
   },
   "dependencies": {
@@ -60,8 +60,8 @@
     "fake-indexeddb": "^6.2.9",
     "globals": "^17.15.0",
     "jsdom": "^29.1.1",
-    "license-checker-rseidelsohn": "^5.0.1",
     "prettier": "^3.10.3",
+    "spdx-satisfies": "^6.0.1",
     "stylelint": "^17.16.0",
     "stylelint-config-standard": "^40.0.0",
     "typescript": "^6.0.3",
