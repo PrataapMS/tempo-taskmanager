@@ -13,6 +13,7 @@ them. You stay in charge: nothing moves until you accept it.
 [![Live app](https://img.shields.io/badge/live-GitHub%20Pages-8B7BFF?logo=github)](https://prataapms.github.io/tempo-taskmanager/)
 ![Offline first](https://img.shields.io/badge/offline-first-3DDC97)
 ![No tracking](https://img.shields.io/badge/tracking-none-3DDC97)
+[![Licence: MIT](https://img.shields.io/badge/licence-MIT-3DDC97)](LICENSE)
 ![PWA](https://img.shields.io/badge/PWA-installable-5A0FC8?logo=pwa)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)
 ![Preact](https://img.shields.io/badge/Preact-signals-673AB8?logo=preact&logoColor=white)
@@ -156,8 +157,7 @@ per iteration. Project conventions (architecture, commits, security) are in [CLA
 
 ## Licence
 
-Not chosen yet ([#59](https://github.com/PrataapMS/tempo-taskmanager/issues/59)). Until a licence is
-added, all rights are reserved.
+[MIT](LICENSE).
 
 <div align="center">
 <sub>Built with care for people who have more to do than time to do it.</sub>

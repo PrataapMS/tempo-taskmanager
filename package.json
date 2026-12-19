@@ -2,6 +2,7 @@
   "name": "tempo",
   "private": true,
   "version": "0.0.0",
+  "license": "MIT",
   "type": "module",
   "description": "Tempo (working name): an offline-first smart task planner. See docs/SPEC.md.",
   "engines": {

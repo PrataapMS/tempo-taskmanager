@@ -4,6 +4,7 @@
 
 ### Added
 
+- MIT licence.
 - Project scaffold: Vite, Preact, TypeScript (strict), PWA with offline app shell.
 - Layered architecture with enforced dependency rules; domain types and ports from the spec.
 - Design tokens for all modes and accents, with a WCAG contrast test.

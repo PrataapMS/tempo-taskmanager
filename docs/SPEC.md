@@ -747,7 +747,7 @@ All user-facing strings come from a message file. Dates and numbers use the devi
 
 **Licence**
 
-Choose before the first public commit. A permissive licence (MIT or Apache-2.0) keeps every option open. GPL-3.0 stops closed forks but adds obligations. As the sole author you hold the copyright, so you can publish under a free licence on F-Droid and still offer a separate paid build later. That flexibility ends once you accept outside code contributions without a contributor agreement.
+Decided: MIT, in `LICENSE`. A permissive licence (MIT or Apache-2.0) keeps every option open. GPL-3.0 stops closed forks but adds obligations. As the sole author you hold the copyright, so you can publish under a free licence on F-Droid and still offer a separate paid build later. That flexibility ends once you accept outside code contributions without a contributor agreement.
 
 ## 14. Risks and open decisions
 
@@ -767,7 +767,7 @@ Choose before the first public commit. A permissive licence (MIT or Apache-2.0) 
 **Open decisions** (each has a default, so work can start without waiting)
 
 - **App name.** Default: “Tempo” as a working name. Check availability before publishing.
-- **Licence.** Default: decide before the first public commit (section 13).
+- **Licence.** Decided: MIT (section 13).
 - **UI framework.** Default: Preact with signals. Svelte is a reasonable alternative; switching later is costly.
 - **Working hours and capacity.** Default: Monday to Friday 09:00 to 18:00, 5 hours of planned work per day.
 - **Hosting.** Default: GitHub Pages.
