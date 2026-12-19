@@ -18,4 +18,13 @@ describe('App shell', () => {
     fireEvent.click(screen.getByRole('link', { name: 'Browse' }));
     expect(screen.getByRole('heading', { level: 1, name: 'Browse' })).toBeInTheDocument();
   });
+
+  it('routes the design system gallery in dev builds', () => {
+    history.pushState(null, '', '/gallery');
+    render(<App />);
+    expect(screen.getByRole('heading', { level: 1, name: 'Gallery' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Open dialog' }));
+    expect(screen.getByRole('dialog', { name: 'Delete task?' })).toBeInTheDocument();
+    history.pushState(null, '', '/');
+  });
 });

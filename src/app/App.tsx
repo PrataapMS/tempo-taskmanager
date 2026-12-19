@@ -1,8 +1,10 @@
 import { Redirect, Route, Router, Switch } from 'wouter-preact';
 import { BrowseScreen } from '@/features/browse/BrowseScreen';
+import { GalleryScreen } from '@/features/gallery/GalleryScreen';
 import { InboxScreen } from '@/features/inbox/InboxScreen';
 import { TodayScreen } from '@/features/today/TodayScreen';
 import { UpcomingScreen } from '@/features/upcoming/UpcomingScreen';
+import { galleryEnabled } from '@/shared/flags';
 import { t } from '@/shared/i18n';
 import { BottomNav, type BottomNavItem } from '@/ui/primitives/BottomNav';
 import { BrowseIcon, InboxIcon, TodayIcon, UpcomingIcon } from '@/ui/primitives/icons';
@@ -25,6 +27,7 @@ export function App() {
         <Route path="/today" component={TodayScreen} />
         <Route path="/upcoming" component={UpcomingScreen} />
         <Route path="/browse" component={BrowseScreen} />
+        {galleryEnabled && <Route path="/gallery" component={GalleryScreen} />}
         <Route>
           <Redirect to="/today" replace />
         </Route>
