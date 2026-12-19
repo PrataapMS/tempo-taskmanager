@@ -10,6 +10,7 @@ Offline-first task planner (Preact + TypeScript PWA, later wrapped with Capacito
   of done and its own acceptance tests. If the build differs from the spec, correct the spec section in
   the same change.
 - Gate any UI for a later iteration behind `src/shared/flags.ts`. No dead buttons, no half-built screens.
+- When a feature ships, update its status in the README features table and add it to `CHANGELOG.md`.
 
 ## Task tracking
 
