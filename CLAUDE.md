@@ -19,23 +19,11 @@ Offline-first task planner (Preact + TypeScript PWA, later wrapped with Capacito
 - Move the issue on the board as work progresses (Todo, In Progress, Done). Close it from the commit or PR
   (`Closes #12`) or reference it (`Refs #12`).
 
-## Sessions and handover
-
-- `docs/HANDOVER.md` holds the process, current state, task queue and open questions. Read it at the
-  start of every session, and follow it.
-- One issue per session, to keep context small. A coordinator session starts each task in a fresh
-  sub-session (sub-agent in its own worktree) with a brief pointing to `docs/HANDOVER.md` and the issue,
-  running independent tasks in parallel.
-- Before a session ends: leave a `Handover` comment on any unfinished issue, and update and commit
-  `docs/HANDOVER.md` (only the coordinator, or a task session running on its own, edits it).
-
 ## GitHub account
 
 - Use the **PrataapMS** account for this repo. The active `gh` login on this machine may be another
   account, so run repo commands with `GH_TOKEN=$(gh auth token -u PrataapMS) gh ...` instead of switching
   the active login.
-- Commits are signed with the PrataapMS SSH key `~/.ssh/id_ed25519_prataapms.pub`, set as the repo-local
-  `user.signingkey`. Never sign with or upload the other account's key (`~/.ssh/id_ed25519`).
 
 ## Commits
 

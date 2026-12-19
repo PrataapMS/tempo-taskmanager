@@ -18,3 +18,5 @@ keystore.properties
 # Claude Code sub-session worktrees and local settings
 .claude/worktrees/
 .claude/settings.local.json
+.claude/handover/
+CLAUDE.local.md
