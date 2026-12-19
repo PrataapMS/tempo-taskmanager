@@ -135,3 +135,29 @@ test('subtasks show as progress on the parent row and survive a reload', async (
     .click();
   await expect(page.getByText('Plan trip')).toHaveCount(0);
 });
+
+test('Undo puts a completed or deleted task back in its place', async ({ page }) => {
+  await page.goto('./inbox');
+  for (const title of ['One', 'Two', 'Three']) {
+    await page.getByRole('button', { name: 'Add task' }).click();
+    await page.getByRole('textbox', { name: 'Title' }).fill(title);
+    await page.getByRole('button', { name: 'Save' }).click();
+    await expect(page.getByRole('dialog')).toBeHidden();
+  }
+  const todo = page.getByRole('region', { name: 'To do' });
+  const rows = todo.getByRole('listitem');
+  const snackbar = page.getByRole('status');
+  await expect(rows).toHaveText([/One/, /Two/, /Three/]);
+
+  await todo.getByRole('checkbox', { name: 'Two' }).check();
+  await expect(rows).toHaveText([/One/, /Three/]);
+  await snackbar.getByRole('button', { name: 'Undo' }).click();
+  await expect(rows).toHaveText([/One/, /Two/, /Three/]);
+
+  await todo.getByRole('button', { name: 'Two', exact: true }).click();
+  await page.getByRole('dialog', { name: 'Edit task' }).getByRole('button', { name: 'Delete' }).click();
+  await expect(rows).toHaveText([/One/, /Three/]);
+  await snackbar.getByRole('button', { name: 'Undo' }).click();
+  await expect(rows).toHaveText([/One/, /Two/, /Three/]);
+  await expect(page.getByRole('region', { name: 'Completed' })).toHaveCount(0);
+});
