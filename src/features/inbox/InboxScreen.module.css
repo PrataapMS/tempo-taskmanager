@@ -1,0 +1,4 @@
+/* Room for the floating add button below the last row. */
+.content {
+  padding-bottom: calc(var(--size-fab) + var(--space-4));
+}

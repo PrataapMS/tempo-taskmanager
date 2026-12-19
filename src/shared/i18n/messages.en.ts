@@ -14,6 +14,7 @@ export const en = {
   'upcoming.empty.body': 'Tasks with a date will line up here.',
   'browse.empty.title': 'Your projects live here',
   'browse.empty.body': 'Projects, labels and settings are on their way.',
+  'inbox.open': 'To do',
   'inbox.completed': 'Completed',
   'task.add': 'Add task',
   'task.new': 'New task',

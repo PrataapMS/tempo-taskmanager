@@ -2,6 +2,7 @@ import type {
   BackupRepository,
   BackupStore,
   Clock,
+  Haptics,
   LabelRepository,
   ProjectRepository,
   TaskRepository,
@@ -18,6 +19,7 @@ import {
   requestPersistentStorage,
   type PersistenceState,
 } from '@/infrastructure/platform/storage-persistence';
+import { webHaptics } from '@/infrastructure/platform/web-haptics';
 import { systemClock } from '@/infrastructure/time/system-clock';
 
 /** The only place that wires adapters to ports (spec §3). Tests pass fakes via overrides. */
@@ -29,6 +31,7 @@ export interface Services {
   labels: LabelRepository;
   backups: BackupRepository;
   backupFiles: BackupStore;
+  haptics: Haptics;
   persistence: Promise<PersistenceState>;
 }
 
@@ -43,6 +46,7 @@ export function createServices(overrides: Partial<Services> = {}): Services {
     labels: overrides.labels ?? createDexieLabelRepository(db, clock),
     backups: overrides.backups ?? createDexieBackupRepository(db),
     backupFiles: overrides.backupFiles ?? browserBackupStore,
+    haptics: overrides.haptics ?? webHaptics,
     persistence: overrides.persistence ?? requestPersistentStorage(),
   };
 }

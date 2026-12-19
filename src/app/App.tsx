@@ -1,13 +1,19 @@
+import { useMemo } from 'preact/hooks';
 import { Redirect, Route, Router, Switch } from 'wouter-preact';
+import { createTaskUseCases } from '@/application/usecases/tasks';
 import { BrowseScreen } from '@/features/browse/BrowseScreen';
 import { GalleryScreen } from '@/features/gallery/GalleryScreen';
 import { InboxScreen } from '@/features/inbox/InboxScreen';
+import { TaskEditor } from '@/features/task-editor/TaskEditor';
 import { TodayScreen } from '@/features/today/TodayScreen';
 import { UpcomingScreen } from '@/features/upcoming/UpcomingScreen';
+import type { Project } from '@/domain';
 import { galleryEnabled } from '@/shared/flags';
 import { t } from '@/shared/i18n';
+import type { Subscribe } from '@/shared/watch-signal';
 import { BottomNav, type BottomNavItem } from '@/ui/primitives/BottomNav';
 import { BrowseIcon, InboxIcon, TodayIcon, UpcomingIcon } from '@/ui/primitives/icons';
+import type { Services } from './composition-root';
 
 const tabs: BottomNavItem[] = [
   { href: '/inbox', label: t('nav.inbox'), Icon: InboxIcon },
@@ -19,11 +25,15 @@ const tabs: BottomNavItem[] = [
 // Routes are relative to the Vite base so GitHub Pages sub-path hosting works.
 const routerBase = import.meta.env.BASE_URL.replace(/\/$/, '');
 
-export function App() {
+export function App({ services }: { services: Services }) {
+  const tasks = useMemo(() => createTaskUseCases(services), [services]);
+  const projects = useMemo<Subscribe<Project[]>>(() => (cb) => services.projects.watch({}, cb), [services]);
   return (
     <Router base={routerBase}>
       <Switch>
-        <Route path="/inbox" component={InboxScreen} />
+        <Route path="/inbox">
+          <InboxScreen tasks={tasks} />
+        </Route>
         <Route path="/today" component={TodayScreen} />
         <Route path="/upcoming" component={UpcomingScreen} />
         <Route path="/browse" component={BrowseScreen} />
@@ -32,6 +42,8 @@ export function App() {
           <Redirect to="/today" replace />
         </Route>
       </Switch>
+      {/* Sheets are routes on top of any screen (see useSheetRoute). */}
+      <TaskEditor tasks={tasks} projects={projects} />
       <BottomNav items={tabs} label={t('nav.label')} />
     </Router>
   );
