@@ -17,3 +17,13 @@ export {
   upcomingAgenda,
   streak,
 } from './task/agenda';
+export type { QuickAddKind, QuickAddParse, QuickAddToken } from './task/quick-add';
+export {
+  parseQuickAdd,
+  titleWithout,
+  formatToken,
+  replaceToken,
+  removeToken,
+  tokenPriority,
+  findByName,
+} from './task/quick-add';
