@@ -56,3 +56,28 @@ test('create a project, add a task to it, archive it and see it hidden', async (
 
   expect(errors).toEqual([]);
 });
+
+test('Undo restores a deleted project and its tasks', async ({ page }) => {
+  await page.goto('./browse');
+  await page.getByRole('button', { name: 'Add project' }).click();
+  await page.getByRole('dialog', { name: 'New project' }).getByRole('textbox', { name: 'Name' }).fill('Old');
+  await page.getByRole('dialog', { name: 'New project' }).getByRole('button', { name: 'Save' }).click();
+  await page.getByRole('link', { name: 'Old' }).click();
+  await page.getByRole('button', { name: 'Add task' }).click();
+  await page.getByRole('textbox', { name: 'Title' }).fill('Leftover');
+  await page.getByRole('button', { name: 'Save' }).click();
+  await expect(page.getByText('Leftover')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Project options' }).click();
+  const menu = page.getByRole('dialog', { name: 'Edit project' });
+  await menu.getByRole('button', { name: 'Delete' }).click();
+  await menu.getByRole('button', { name: 'Delete project' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Browse' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Old' })).toHaveCount(0);
+
+  const snackbar = page.getByRole('status');
+  await expect(snackbar).toContainText('Project deleted');
+  await snackbar.getByRole('button', { name: 'Undo' }).click();
+  await page.getByRole('link', { name: 'Old' }).click();
+  await expect(page.getByText('Leftover')).toBeVisible();
+});

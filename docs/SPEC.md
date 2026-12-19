@@ -125,7 +125,7 @@ tests/  e2e/
 | Use-case (application service) | One class or function per user action | Keeps screens thin and logic testable. |
 | Strategy | AI providers, breakdown rules, scheduling scorers | Add behaviour without editing callers. |
 | Adapter | Web vs Capacitor notifier, file backup | Same code runs as PWA and as Android app. |
-| Command | Undo stack for complete, delete, move | Every destructive action is reversible. |
+| Command | Undo for complete, delete, move | Every destructive action is reversible. The `UndoManager` in `application` holds the latest command; use-cases push one after complete, delete and project move, and the snackbar offers it for 6 seconds. A newer action replaces the offer. |
 | Observer | Signals over repository `watch(query)` | Screens update when data changes, without manual refresh. |
 | Dependency injection | Composition root, no global singletons | Replace any dependency in tests. |
 | Feature flags | Compile-time flags per iteration | Unfinished work never shows in the UI. |

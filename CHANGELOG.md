@@ -35,6 +35,8 @@
   recolours or deletes one; names are unique ignoring case. The task editor tags a task with any
   labels, and task rows show them by name. Priorities P1 to P4 show on every row by ring colour and
   thickness, and the checkbox announces "Priority N" to screen readers, P4 included.
+- Undo: completing or deleting a task, deleting a project and moving a project each show an Undo
+  snackbar for 6 seconds.
 - CI: lint, types, layers, unit and end-to-end tests, licence and audit checks, Lighthouse, CodeQL,
   GitHub Pages deploy.
 
