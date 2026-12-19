@@ -1,0 +1,49 @@
+/* Raw palette (spec §9). The only place raw colours are allowed; components use semantic tokens. */
+:root {
+  /* Neutrals, dark */
+  --p-ink-950: #0e0f14;
+  --p-ink-900: #171923;
+  --p-ink-850: #20232f;
+  --p-ink-800: #2e3242;
+  --p-ink-300: #a9aec2;
+  --p-ink-50: #f3f4f8;
+
+  /* Neutrals, light */
+  --p-paper-0: #fff;
+  --p-paper-50: #f6f7fb;
+  --p-paper-100: #eceef5;
+  --p-paper-200: #d9dce8;
+  --p-paper-600: #565b6f;
+  --p-paper-950: #14151a;
+
+  --p-black: #000;
+  --p-white: #fff;
+
+  /* Semantic, dark mode */
+  --p-success-dark: #4ade9a;
+  --p-warning-dark: #ffc857;
+  --p-danger-dark: #ff6b7a;
+
+  /* Darker light-mode equivalents, chosen to pass the contrast test */
+  --p-success-light: #0b7a50;
+  --p-warning-light: #8a5300;
+  --p-danger-light: #c42b3c;
+
+  /* Accents */
+  --p-violet-dark: #8b7bff;
+  --p-violet-light: #6c4dff;
+  --p-coral-dark: #ff7a59;
+  --p-coral-light: #c93e16;
+  --p-mint-dark: #3ddc97;
+  --p-mint-light: #0b7a50;
+  --p-sky-dark: #4db5ff;
+  --p-sky-light: #0b6fc2;
+  --p-pink-dark: #ff6fb5;
+  --p-pink-light: #c21f78;
+  --p-lime-dark: #c6f135;
+  --p-lime-light: #587a00;
+  --p-amber-dark: #ffb938;
+  --p-amber-light: #9a5b00;
+  --p-red-dark: #ff5c5c;
+  --p-red-light: #d32f2f;
+}
