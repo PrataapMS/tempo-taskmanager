@@ -41,6 +41,7 @@ export const en = {
     "Off. Your browser may clear Tempo's data when space runs low. Installing the app often turns this on.",
   'settings.storage.unsupported': "This browser can't promise to keep Tempo's data when space runs low.",
   'settings.storage.retry': 'Ask again',
+  'settings.backup': 'Backup',
   'settings.errors': 'Error log',
   'settings.errors.none': 'No errors logged. All good.',
   'settings.errors.one': '1 error logged on this device. Reports never include API keys.',
@@ -81,6 +82,27 @@ export const en = {
   'priority.short.4': 'P4',
   'progress.value': '{done} of {total} done',
   'backup.fileType': 'Tempo backup',
+  'backup.lastExport': 'Last backup: {date}',
+  'backup.never': 'No backup yet.',
+  'backup.reminder': "It's been a while since your last backup. Export one to keep your tasks safe.",
+  'backup.export': 'Export backup',
+  'backup.import': 'Import backup',
+  'backup.saved': 'Backup saved as {fileName}.',
+  'backup.failed': "Something went wrong. Your data hasn't changed. Try again.",
+  'backup.restore.title': 'Restore this backup?',
+  'backup.restore.summary': 'Made on {date}. Tasks: {tasks}, projects: {projects}, labels: {labels}.',
+  'backup.restore.help':
+    'Merge keeps your current data and adds anything newer from the backup. Replace everything swaps what is on this device for the backup.',
+  'backup.restore.replace': 'Replace everything',
+  'backup.restore.merge': 'Merge',
+  'backup.restore.cancel': 'Cancel',
+  'backup.restored': 'Backup restored.',
+  'backup.error.invalid-json': "That file can't be read. Pick a Tempo backup (.json).",
+  'backup.error.not-a-backup': "That file isn't a Tempo backup.",
+  'backup.error.future-version':
+    'This backup is from a newer version of Tempo. Update the app, then try again.',
+  'backup.error.invalid': "This backup is damaged, so it can't be restored.",
+  'backup.error.checksum-mismatch': "This backup was changed after it was saved, so it can't be restored.",
 } as const;
 
 export type MessageKey = keyof typeof en;

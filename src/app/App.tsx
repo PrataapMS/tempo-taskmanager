@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'preact/compat';
 import { useMemo } from 'preact/hooks';
 import { Redirect, Route, Router, Switch } from 'wouter-preact';
+import { createBackupUseCases } from '@/application/usecases/backup';
 import { createTaskUseCases } from '@/application/usecases/tasks';
 import { BrowseScreen } from '@/features/browse/BrowseScreen';
 import { GalleryScreen } from '@/features/gallery/GalleryScreen';
@@ -33,6 +34,7 @@ const routerBase = import.meta.env.BASE_URL.replace(/\/$/, '');
 
 export function App({ services }: { services: Services }) {
   const tasks = useMemo(() => createTaskUseCases(services), [services]);
+  const backup = useMemo(() => createBackupUseCases(services), [services]);
   const projects = useMemo<Subscribe<Project[]>>(() => (cb) => services.projects.watch({}, cb), [services]);
   return (
     <Router base={routerBase}>
@@ -48,6 +50,7 @@ export function App({ services }: { services: Services }) {
             <SettingsScreen
               settings={services.settings}
               storage={services.storage}
+              backup={backup}
               errorLog={services.errorLog}
               clock={services.clock}
               appVersion={__APP_VERSION__}

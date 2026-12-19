@@ -1,29 +1,62 @@
 import { fireEvent, render, screen, within } from '@testing-library/preact';
 import { describe, expect, it, vi } from 'vitest';
 import type { ErrorEntry, PersistenceState } from '@/application/ports';
+import { createBackupUseCases } from '@/application/usecases/backup';
+import { createBackupFile, serializeBackupFile } from '@/application/usecases/backup/backup-file';
+import type { Task } from '@/domain';
+import { aBackupData, aTask } from '../../../tests/support/builders';
 import { FakeClock } from '../../../tests/support/fake-clock';
 import { createMemoryErrorLog, fakeStoragePersistence } from '../../../tests/support/fake-platform';
-import { createInMemorySettingsRepository } from '../../../tests/support/in-memory-repositories';
+import { createInMemoryBackupRepository, FakeBackupStore } from '../../../tests/support/in-memory-backup';
+import {
+  createInMemorySettingsRepository,
+  createInMemoryTaskRepository,
+} from '../../../tests/support/in-memory-repositories';
 import { SettingsScreen } from './SettingsScreen';
+
+const NOW = Date.UTC(2026, 11, 19, 12);
+const DAY = 24 * 60 * 60 * 1000;
 
 function setup({
   theme,
   storage = 'granted',
   errors = [],
-}: { theme?: unknown; storage?: PersistenceState; errors?: ErrorEntry[] } = {}) {
-  const settings = createInMemorySettingsRepository(theme ? { theme } : {});
+  tasks = [],
+  lastExportAt,
+}: {
+  theme?: unknown;
+  storage?: PersistenceState;
+  errors?: ErrorEntry[];
+  tasks?: Task[];
+  lastExportAt?: number;
+} = {}) {
+  const clock = new FakeClock(NOW);
+  const settings = createInMemorySettingsRepository({
+    ...(theme ? { theme } : {}),
+    ...(lastExportAt ? { lastExportAt } : {}),
+  });
   const persistence = fakeStoragePersistence(storage, 'granted');
   const errorLog = createMemoryErrorLog(errors);
+  const backups = createInMemoryBackupRepository();
+  const backupFiles = new FakeBackupStore();
+  const backup = createBackupUseCases({
+    clock,
+    backups,
+    backupFiles,
+    settings,
+    tasks: createInMemoryTaskRepository(clock, tasks),
+  });
   render(
     <SettingsScreen
       settings={settings}
       storage={persistence}
+      backup={backup}
       errorLog={errorLog}
-      clock={new FakeClock(Date.UTC(2026, 11, 19, 12))}
+      clock={clock}
       appVersion="1.2.3"
     />,
   );
-  return { settings, persistence, errorLog };
+  return { settings, persistence, errorLog, backups, backupFiles };
 }
 
 describe('Settings: appearance', () => {
@@ -86,6 +119,50 @@ describe('Settings: backup and data', () => {
   it('says when the browser cannot keep data', async () => {
     setup({ storage: 'unsupported' });
     expect(await screen.findByText(/can't promise/)).toBeInTheDocument();
+  });
+});
+
+describe('Settings: backup', () => {
+  it('exports a file and remembers when', async () => {
+    const { backupFiles, settings } = setup({ tasks: [aTask({ createdAt: NOW - 30 * DAY })] });
+    expect(await screen.findByText(/been a while since your last backup/)).toBeInTheDocument();
+    expect(screen.getByText('No backup yet.')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Export backup' }));
+    expect(await screen.findByText('Backup saved as tempo-2026-12-19.json.')).toBeInTheDocument();
+    expect(backupFiles.saved).toHaveLength(1);
+    expect(await settings.get('lastExportAt')).toBe(NOW);
+    await vi.waitFor(() =>
+      expect(screen.queryByText(/been a while since your last backup/)).not.toBeInTheDocument(),
+    );
+    expect(screen.getByText(/^Last backup:/)).toBeInTheDocument();
+  });
+
+  it('does not remind a recent backup', async () => {
+    setup({ tasks: [aTask({ createdAt: NOW - 30 * DAY })], lastExportAt: NOW - 2 * DAY });
+    expect(await screen.findByText(/^Last backup:/)).toBeInTheDocument();
+    expect(screen.queryByText(/been a while/)).not.toBeInTheDocument();
+  });
+
+  it('explains a file that is not a backup', async () => {
+    const { backupFiles } = setup();
+    backupFiles.nextOpen = '{"hello": 1}';
+    fireEvent.click(screen.getByRole('button', { name: 'Import backup' }));
+    expect(await screen.findByText("That file isn't a Tempo backup.")).toBeInTheDocument();
+  });
+
+  it('previews a backup and merges it', async () => {
+    const { backupFiles, backups } = setup();
+    const data = aBackupData();
+    backupFiles.nextOpen = serializeBackupFile(await createBackupFile(data, NOW - DAY, false));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Import backup' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Restore this backup?' });
+    expect(within(dialog).getByText(/^Made on .*Tasks: \d+, projects: 1, labels: 1\.$/)).toBeInTheDocument();
+
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Merge' }));
+    expect(await screen.findByText('Backup restored.')).toBeInTheDocument();
+    expect((await backups.readAll()).projects).toHaveLength(1);
   });
 });
 

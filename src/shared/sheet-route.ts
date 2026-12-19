@@ -1,7 +1,7 @@
 import { useSearchParams } from 'wouter-preact';
 
 /** Search keys of the sheets and dialogs that are routes. Add one per sheet. */
-export type SheetKey = 'task';
+export type SheetKey = 'task' | 'restore';
 
 /** The value that opens an editor sheet on a new record. */
 export const NEW = 'new';
