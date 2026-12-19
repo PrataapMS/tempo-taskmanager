@@ -138,3 +138,18 @@ describe('project use-cases', () => {
     await expect(uc.remove('nope')).resolves.toBeUndefined();
   });
 });
+
+describe('findActiveByName', () => {
+  it('matches active projects by name, ignoring case', async () => {
+    const { uc } = setup({
+      projects: [
+        aProject({ id: 'a', name: 'Home' }),
+        aProject({ id: 'b', name: 'Later', state: 'paused' }),
+        aProject({ id: 'c', name: 'Gone', deletedAt: 5 }),
+      ],
+    });
+    expect((await uc.findActiveByName(' home '))?.id).toBe('a');
+    expect(await uc.findActiveByName('Later')).toBeUndefined();
+    expect(await uc.findActiveByName('Gone')).toBeUndefined();
+  });
+});

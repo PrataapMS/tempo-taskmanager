@@ -2,6 +2,7 @@ import {
   DEFAULT_PROJECT_COLOR,
   isProjectColor,
   orderBetween,
+  findByName,
   type Id,
   type Project,
   type ProjectState,
@@ -24,6 +25,8 @@ export interface ProjectUseCases {
   watch(q: ProjectQuery, cb: (projects: Project[]) => void): Unsubscribe;
   /** Undefined for a missing or deleted project. */
   get(id: Id): Promise<Project | undefined>;
+  /** The active project with this name, ignoring case. Paused and archived projects do not match. */
+  findActiveByName(name: string): Promise<Project | undefined>;
   create(draft: ProjectDraft): Promise<Result<Project, ProjectError>>;
   update(id: Id, changes: Partial<ProjectDraft>): Promise<Result<Project, ProjectError>>;
   pause(id: Id): Promise<Result<Project, ProjectError>>;
@@ -82,6 +85,7 @@ export function createProjectUseCases({ projects, tasks, clock, undo }: ProjectD
   const uc: ProjectUseCases = {
     watch: (q, cb) => projects.watch(q, cb),
     get: live,
+    findActiveByName: async (name) => findByName(await projects.list({ state: 'active' }), name.trim()),
 
     async create(draft) {
       const fields = clean(draft) as ProjectDraft;
