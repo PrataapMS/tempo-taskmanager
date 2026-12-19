@@ -17,3 +17,7 @@
   gallery at `/gallery`.
 - CI: lint, types, layers, unit and end-to-end tests, licence and audit checks, Lighthouse, CodeQL,
   GitHub Pages deploy.
+
+### Fixed
+
+- Code behind a disabled iteration flag is now left out of the production build.
