@@ -3,22 +3,30 @@ updates:
   - package-ecosystem: npm
     directory: /
     schedule:
-      interval: weekly
+      interval: monthly
+    # Skip releases younger than a week: fewer churn PRs and less supply-chain risk.
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 3
+    # No automatic rebases on every push to main; comment "@dependabot rebase" when reviewing.
+    rebase-strategy: disabled
     ignore:
       # Matches the Node version in .nvmrc; bump both together.
       - dependency-name: '@types/node'
         update-types: [version-update:semver-major]
     groups:
-      dev-dependencies:
-        dependency-type: development
+      minor-and-patch:
         update-types: [minor, patch]
-      production-dependencies:
-        dependency-type: production
-        update-types: [minor, patch]
+      major:
+        update-types: [major]
   - package-ecosystem: github-actions
     directory: /
     schedule:
-      interval: weekly
+      interval: monthly
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 1
+    rebase-strategy: disabled
     groups:
       actions:
         patterns: ['*']
