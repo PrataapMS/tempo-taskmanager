@@ -19,6 +19,7 @@ import { Skeleton, TaskRowSkeleton } from '@/ui/primitives/Skeleton';
 import { Snackbar } from '@/ui/primitives/Snackbar';
 import { TaskRow } from '@/ui/primitives/TaskRow';
 import { TextField } from '@/ui/primitives/TextField';
+import { WeekStrip } from '@/ui/primitives/WeekStrip';
 import { ACCENTS, applyTheme, DEFAULT_THEME, MODES, type Accent, type Mode } from '@/ui/theme/theme';
 import styles from './GalleryScreen.module.css';
 
@@ -153,6 +154,21 @@ export function GalleryScreen() {
             />
           ))}
         </ListGroup>
+      </Section>
+
+      <Section title="WeekStrip">
+        <WeekStrip
+          label="This week"
+          onSelect={() => {}}
+          days={['Sat', 'Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri'].map((weekday, i) => ({
+            date: `2026-12-${19 + i}`,
+            weekday,
+            day: String(19 + i),
+            label: weekday,
+            marked: i % 3 === 1,
+            today: i === 0,
+          }))}
+        />
       </Section>
 
       <Section title="TextField, SegmentedControl">

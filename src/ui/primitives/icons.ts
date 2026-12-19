@@ -19,4 +19,5 @@ export {
   Trash2 as DeleteIcon,
   Tag as TagIcon,
   ListChecks as SubtasksIcon,
+  Flame as StreakIcon,
 } from 'lucide-preact';

@@ -1,0 +1,59 @@
+.strip {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: var(--space-1);
+  margin: 0 0 var(--space-4);
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  min-width: 0;
+}
+
+.day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  width: 100%;
+  min-height: var(--size-row);
+  padding: var(--space-2) 0;
+  border: 0;
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.day:disabled {
+  color: var(--color-text-muted);
+  cursor: default;
+}
+
+.today {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.today:disabled {
+  color: var(--color-on-accent);
+}
+
+.weekday {
+  font: var(--type-caption);
+}
+
+.number {
+  font: var(--type-label);
+}
+
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-pill);
+}
+
+.marked {
+  background: currentcolor;
+}
