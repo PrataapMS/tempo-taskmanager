@@ -1,4 +1,13 @@
-import type { Clock, LabelRepository, ProjectRepository, TaskRepository } from '@/application/ports';
+import type {
+  BackupRepository,
+  BackupStore,
+  Clock,
+  LabelRepository,
+  ProjectRepository,
+  TaskRepository,
+} from '@/application/ports';
+import { browserBackupStore } from '@/infrastructure/backup/browser-backup-store';
+import { createDexieBackupRepository } from '@/infrastructure/db/backup-repository';
 import {
   createDexieLabelRepository,
   createDexieProjectRepository,
@@ -18,6 +27,8 @@ export interface Services {
   tasks: TaskRepository;
   projects: ProjectRepository;
   labels: LabelRepository;
+  backups: BackupRepository;
+  backupFiles: BackupStore;
   persistence: Promise<PersistenceState>;
 }
 
@@ -30,6 +41,8 @@ export function createServices(overrides: Partial<Services> = {}): Services {
     tasks: overrides.tasks ?? createDexieTaskRepository(db, clock),
     projects: overrides.projects ?? createDexieProjectRepository(db, clock),
     labels: overrides.labels ?? createDexieLabelRepository(db, clock),
+    backups: overrides.backups ?? createDexieBackupRepository(db),
+    backupFiles: overrides.backupFiles ?? browserBackupStore,
     persistence: overrides.persistence ?? requestPersistentStorage(),
   };
 }
