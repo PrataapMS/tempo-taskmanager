@@ -1,0 +1,77 @@
+/* 48px tap area around a 24px round box. Ring thickness and colour show priority (spec §9). */
+.checkbox {
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: var(--size-tap);
+  height: var(--size-tap);
+
+  --ring-width: 2px;
+  --ring-color: var(--color-priority-4);
+}
+
+.checkbox[data-priority='1'] {
+  --ring-width: 4px;
+  --ring-color: var(--color-priority-1);
+}
+
+.checkbox[data-priority='2'] {
+  --ring-width: 3px;
+  --ring-color: var(--color-priority-2);
+}
+
+.checkbox[data-priority='3'] {
+  --ring-width: 2.5px;
+  --ring-color: var(--color-priority-3);
+}
+
+.input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.ring {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: var(--ring-width) solid var(--ring-color);
+  border-radius: var(--radius-pill);
+  color: var(--color-surface);
+  pointer-events: none;
+  transition: background var(--motion-fast) var(--ease-standard);
+}
+
+.check {
+  opacity: 0;
+  transform: scale(0.4);
+}
+
+.input:checked + .ring {
+  background: var(--ring-color);
+}
+
+.input:checked + .ring .check {
+  opacity: 1;
+  transform: scale(1);
+  transition:
+    transform var(--motion-base) var(--ease-spring),
+    opacity var(--motion-fast) var(--ease-standard);
+}
+
+.input:focus-visible + .ring {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+.input:disabled {
+  cursor: not-allowed;
+}
+
+.input:disabled + .ring {
+  opacity: 0.5;
+}
