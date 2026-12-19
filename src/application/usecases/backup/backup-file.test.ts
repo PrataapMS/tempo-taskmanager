@@ -8,6 +8,9 @@ const NOW = Date.UTC(2026, 11, 19, 10);
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- tests edit arbitrary JSON
 type Json = any;
 
+// Tables are sorted by id, so find the task that has a due date rather than assume its index.
+const dueOf = (f: Json): Json => f.data.tasks.find((t: Json) => t.due).due;
+
 const fileText = async (data = aBackupData()) =>
   serializeBackupFile(await createBackupFile(data, NOW, false));
 
@@ -71,8 +74,8 @@ describe('backup file', () => {
     ['a missing table', (f: Json) => delete f.data.labels],
     ['a wrong field type', (f: Json) => (f.data.tasks[0].priority = 5)],
     ['an unknown field', (f: Json) => (f.data.projects[0].extra = true)],
-    ['a bad due date', (f: Json) => (f.data.tasks[0].due.date = '2026-13-01')],
-    ['a bad due time', (f: Json) => (f.data.tasks[0].due.time = '9:30')],
+    ['a bad due date', (f: Json) => (dueOf(f).date = '2026-13-01')],
+    ['a bad due time', (f: Json) => (dueOf(f).time = '9:30')],
     ['a duplicate id', (f: Json) => f.data.tasks.push(f.data.tasks[0])],
     ['a malformed checksum', (f: Json) => (f.checksum = 'md5:abc')],
   ])('rejects a file with %s', async (_name, change) => {
