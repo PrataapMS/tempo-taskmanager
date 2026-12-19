@@ -7,3 +7,13 @@ export { PROJECT_COLORS, DEFAULT_PROJECT_COLOR, isProjectColor } from './project
 export type { Label } from './label/label';
 export type { Block } from './scheduling/block';
 export { orderBetween, ordersBetween, compareOrder } from './ordering/order';
+export type { LocalDate, ProjectLookup, TodayAgenda, UpcomingAgenda } from './task/agenda';
+export {
+  toLocalDate,
+  shiftDate,
+  liveProject,
+  isInInbox,
+  todayAgenda,
+  upcomingAgenda,
+  streak,
+} from './task/agenda';
