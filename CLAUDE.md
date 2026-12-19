@@ -31,6 +31,17 @@ Offline-first task planner (Preact + TypeScript PWA, later wrapped with Capacito
 - No co-author or attribution trailers (no `Co-Authored-By`).
 - Commit only on the user's request or as part of an agreed task; push to `main` unless told to use a branch.
 
+## Repository protection
+
+- `main` is protected by the "Protect main" ruleset: no deletion, no force-push, linear history, and
+  changes through PRs with passing CI and CodeQL checks. The repo admin bypasses it, which is how direct
+  pushes to `main` work. Never force-push `main` or rewrite pushed history.
+- Release tags `v*` cannot be moved or deleted. Tag once, then bump the version for a fix.
+- Dependabot and outside contributions go through PRs and must pass every required check before merge.
+  Required check names match the job names in the workflows; rename both together.
+- Every push to `main` that passes CI deploys to GitHub Pages (https://prataapms.github.io/tempo-taskmanager/).
+  Do not loosen the workflow token (read-only by default) or the allowed-actions policy.
+
 ## Code
 
 - Prefer a well-maintained library to hand-written code whenever one fits. Every dependency must be free
