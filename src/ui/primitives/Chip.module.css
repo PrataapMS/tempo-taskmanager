@@ -1,0 +1,29 @@
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--space-8);
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+  font: var(--type-label);
+}
+
+/* A tappable chip keeps its 32px look but gets a 48px hit area. */
+button.chip {
+  position: relative;
+  cursor: pointer;
+}
+
+button.chip::after {
+  content: '';
+  position: absolute;
+  inset: calc((var(--space-8) - var(--size-tap)) / 2) 0;
+}
+
+.chip[aria-pressed='true'] {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
