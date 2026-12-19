@@ -14,6 +14,14 @@ export const en = {
   'upcoming.empty.body': 'Tasks with a date will line up here.',
   'browse.empty.title': 'Your projects live here',
   'browse.empty.body': 'Projects, labels and settings are on their way.',
+  'action.undo': 'Undo',
+  'action.close': 'Close',
+  'action.dismiss': 'Dismiss',
+  'priority.1': 'Priority 1',
+  'priority.2': 'Priority 2',
+  'priority.3': 'Priority 3',
+  'priority.4': 'Priority 4',
+  'progress.value': '{done} of {total} done',
 } as const;
 
 export type MessageKey = keyof typeof en;
