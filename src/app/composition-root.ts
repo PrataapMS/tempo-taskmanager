@@ -25,6 +25,7 @@ import { createStoragePersistence } from '@/infrastructure/platform/storage-pers
 import { createWebAppLifecycle } from '@/infrastructure/platform/web-app-lifecycle';
 import { webHaptics } from '@/infrastructure/platform/web-haptics';
 import { systemClock } from '@/infrastructure/time/system-clock';
+import { createPurgeDeletedRecords } from '@/application/usecases/purge';
 import { startTheme } from './theme';
 
 /** The only place that wires adapters to ports (spec §3). Tests pass fakes via overrides. */
@@ -68,4 +69,6 @@ export function startServices(services: Services): void {
   startTheme(services.settings);
   // Spec §4: ask on first launch so the browser does not evict the data. Settings shows the result.
   void services.storage.request();
+  // Spec §4: tombstones older than 30 days go at startup. A failure reaches the error log.
+  void createPurgeDeletedRecords(services)();
 }

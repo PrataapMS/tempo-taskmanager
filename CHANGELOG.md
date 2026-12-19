@@ -30,6 +30,7 @@
 - Projects with a name, colour and emoji. Browse lists active projects, with a switch for paused and
   archived ones. The project screen groups tasks by priority, and its menu edits, pauses, archives or
   deletes the project. Deleting a project deletes its tasks with it.
+- Deleted tasks, projects and labels are removed for good 30 days after deletion, when the app starts.
 - CI: lint, types, layers, unit and end-to-end tests, licence and audit checks, Lighthouse, CodeQL,
   GitHub Pages deploy.
 

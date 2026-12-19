@@ -194,7 +194,7 @@ interface Reminder { id: Id; kind: 'at' | 'before' | 'daily' | 'repeat'; offsetM
 **Rules that prevent whole classes of bugs**
 
 - **Floating dates, absolute instants.** A due date is a local calendar date (“Friday”) and does not shift with time zone. Blocks and reminders are epoch milliseconds.
-- **Soft delete only.** Deleting sets `deletedAt`. A nightly job purges tombstones older than 30 days.
+- **Soft delete only.** Deleting sets `deletedAt`. The app purges tombstones older than 30 days each time it starts (a web app has no nightly job), in tasks, projects and labels.
 - **A project takes its tasks with it.** Deleting a project soft deletes its tasks in the same step, all with the project's `deletedAt`. Undo restores the project and exactly those tasks; tasks deleted earlier stay deleted. Tasks are never left pointing at a deleted project, and none are moved to the Inbox.
 - **Fractional ordering.** `order` strings let a drag-and-drop reorder write one record, not the whole list.
 - **One write path.** Only repositories write to the database, and every write bumps `updatedAt` and `rev`. The one exception is restoring a backup: the backup repository writes records exactly as they are in the file, so a restore keeps the backup's checksum and Merge can compare `updatedAt` across devices.
@@ -218,6 +218,7 @@ interface TaskRepository {
   list(q: TaskQuery): Promise<Task[]>;
   save(t: Task): Promise<void>;           // bumps updatedAt and rev
   softDelete(id: Id): Promise<void>;
+  purgeDeletedBefore(cutoff: number): Promise<number>; // hard deletes older tombstones
   watch(q: TaskQuery, cb: (t: Task[]) => void): Unsubscribe;
 }
 ```
