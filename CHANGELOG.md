@@ -12,7 +12,7 @@
 - Task, project and label repositories with soft delete, `rev` tracking, live `watch()` queries
   feeding Preact signals, and fractional ordering; in-memory fakes for tests.
 - Backup file format (versioned, validated, SHA-256 checksum) with export and import use-cases
-  (Replace or Merge) and browser file save and open. The Settings buttons come with #15.
+  (Replace or Merge) and browser file save and open.
 - App shell with the Inbox, Today, Upcoming and Browse tabs.
 - Design system primitives (buttons, chips, round priority checkbox, task rows, list groups, dialog,
   bottom sheet, Undo snackbar, text field, segmented control, progress ring, skeleton) and a dev-only
@@ -20,6 +20,11 @@
 - Tasks: create, edit, complete and delete from the Inbox. The task editor sheet has title, notes,
   project and priority, and Back closes it. Swipe a row right to complete it; completing gives a
   haptic tick where the device supports it.
+- Settings, reached from Browse: theme (system, light, dark, AMOLED), 8 accent colours and text
+  size 90 to 130%, applied before first paint on the next load; persistent storage status;
+  export and import of a backup with a preview, Merge or Replace everything, and a reminder when
+  there has been no backup for 14 days; a local error log of the last 200 errors with a copy-report
+  button that leaves out API keys; version, licence, source link and third-party licences.
 - CI: lint, types, layers, unit and end-to-end tests, licence and audit checks, Lighthouse, CodeQL,
   GitHub Pages deploy.
 

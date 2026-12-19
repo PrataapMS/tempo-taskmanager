@@ -405,7 +405,7 @@ Data is protected in three layers, because each one fails in a different way.
 | Layer | What it is | Protects against | Iter. |
 |---|---|---|---|
 | Auto snapshots | Compressed copies in the `snapshots` table: daily for 7 days, weekly for 4 weeks. Also taken before every migration, import and restore. | Mistakes: bad import, accidental delete, buggy release. | 2 |
-| Manual export | One JSON file the user saves or shares anywhere. A reminder appears if none was made in 14 days. | Browser storage being cleared, a lost phone. | 1 |
+| Manual export | One JSON file the user saves or shares anywhere. A reminder in Settings appears if none was made in 14 days (counted from the oldest task when there was never an export, so a new user is not nagged). | Browser storage being cleared, a lost phone. | 1 |
 | Folder backup | Android only. A scheduled job writes `tempo-YYYY-MM-DD.json` to a folder the user picks and keeps the last N. Works with Syncthing or any cloud-sync app on that folder. | Everything, automatically. | 6 |
 
 A web page cannot silently write to a folder, so on the web the snapshots plus the export reminder are the safety net.
@@ -423,7 +423,7 @@ A web page cannot silently write to a folder, so on the web the snapshots plus t
 - `version` follows the Dexie schema version. Older versions are upgraded through the same chain of migration functions the database uses.
 - `checksum` is the SHA-256 of the `data` object as RFC 8785 canonical JSON, with each table sorted by `id`. Key order, row order and whitespace do not change it. A file whose data does not match its checksum is rejected.
 - The data includes soft-deleted records, so Merge carries deletions across. Snapshots are not included.
-- API keys are excluded unless the user ticks “include secrets”. They are the settings whose key starts with `secret.`. Restoring a backup without secrets keeps the device's own API keys.
+- API keys are excluded unless the user ticks “include secrets” (the tickbox ships with the AI settings in iteration 5, when there are keys to include). They are the settings whose key starts with `secret.`. Restoring a backup without secrets keeps the device's own API keys.
 
 **Restore flow**
 
@@ -446,7 +446,7 @@ A web page cannot silently write to a folder, so on the web the snapshots plus t
 
 - **Three token tiers.** Primitive (raw palette) feeds semantic tokens (`--color-surface`, `--color-text`, `--color-accent`), which feed component tokens (`--button-bg`). Components use only semantic and component tokens.
 - **Theme = mode x accent.** Mode is dark, light, system or AMOLED. Accent is one of 8 colours. They are set as `data-mode` and `data-accent` on `<html>`. A new theme is a new token file and needs no component change.
-- **No flash on load.** A tiny inline script reads a mirrored setting before first paint and also updates `<meta name="theme-color">`.
+- **No flash on load.** A tiny blocking script (`public/boot.js`, external because the CSP forbids inline scripts) reads a mirrored setting from `localStorage` before first paint and also updates `<meta name="theme-color">`. The `settings` table stays the source of truth; the app re-applies it on start and whenever it changes.
 - **Guard rails in CI.** Stylelint rejects raw colours outside `ui/tokens`. A script computes contrast for every mode and accent pair and fails below 4.5:1 for text and 3:1 for icons and borders.
 
 **Surface and text tokens**
@@ -701,7 +701,7 @@ A fake `Clock` is injected everywhere, so no test depends on the real time.
 **Errors and observability**
 
 - No analytics and no telemetry.
-- A local error log (last 200 entries) in Settings, with a “copy report” button to paste into a bug report.
+- A local error log (last 200 entries) in Settings, with a “copy report” button to paste into a bug report. It lives in `localStorage`, so it still works when IndexedDB fails and stays out of backups. Key-like strings are redacted when an entry is recorded and again in the report.
 - Failures are shown to the user in plain words with a next step, never as a blank screen.
 
 **Security**
