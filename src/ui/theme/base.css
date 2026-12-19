@@ -34,3 +34,18 @@ body {
     transition-duration: 1ms !important;
   }
 }
+
+/* Hidden on screen, still read by screen readers. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* No background scroll behind an open sheet or dialog. */
+html:has(dialog[open]) {
+  overflow: hidden;
+}

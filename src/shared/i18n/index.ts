@@ -4,8 +4,11 @@ export const locale: string = (typeof navigator !== 'undefined' && navigator.lan
 
 const catalogue: Record<MessageKey, string> = en;
 
-export function t(key: MessageKey): string {
-  return catalogue[key];
+/** Replaces `{name}` placeholders with `vars.name`. */
+export function t(key: MessageKey, vars?: Record<string, string | number>): string {
+  const message = catalogue[key];
+  if (!vars) return message;
+  return message.replace(/\{(\w+)\}/g, (match, name: string) => (name in vars ? String(vars[name]) : match));
 }
 
 export type { MessageKey };
