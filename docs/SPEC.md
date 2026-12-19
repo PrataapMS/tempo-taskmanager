@@ -196,7 +196,7 @@ interface Reminder { id: Id; kind: 'at' | 'before' | 'daily' | 'repeat'; offsetM
 - **Floating dates, absolute instants.** A due date is a local calendar date (“Friday”) and does not shift with time zone. Blocks and reminders are epoch milliseconds.
 - **Soft delete only.** Deleting sets `deletedAt`. A nightly job purges tombstones older than 30 days.
 - **Fractional ordering.** `order` strings let a drag-and-drop reorder write one record, not the whole list.
-- **One write path.** Only repositories write to the database, and every write bumps `updatedAt` and `rev`.
+- **One write path.** Only repositories write to the database, and every write bumps `updatedAt` and `rev`. The one exception is restoring a backup: the backup repository writes records exactly as they are in the file, so a restore keeps the backup's checksum and Merge can compare `updatedAt` across devices.
 - **No secrets in tasks.** API keys live in the `settings` table and are excluded from backups by default.
 
 **Dexie tables and indexes**
@@ -413,21 +413,23 @@ A web page cannot silently write to a folder, so on the web the snapshots plus t
 **Backup file format**
 
 ```json
-{ "format": "tempo-backup", "version": 3, "exportedAt": "2026-12-19T10:00:00Z",
+{ "format": "tempo-backup", "version": 1, "exportedAt": "2026-12-19T10:00:00Z",
   "includes": { "secrets": false },
   "data": { "tasks": [], "blocks": [], "projects": [], "labels": [], "filters": [], "settings": {} },
   "checksum": "sha256:..." }
 ```
 
-- A Zod schema validates the file before anything is written.
-- Older versions are upgraded through the same chain of migration functions the database uses.
-- API keys are excluded unless the user ticks “include secrets”.
+- A Zod schema validates the file before anything is written. A file from a newer version of the app is rejected.
+- `version` follows the Dexie schema version. Older versions are upgraded through the same chain of migration functions the database uses.
+- `checksum` is the SHA-256 of the `data` object as RFC 8785 canonical JSON, with each table sorted by `id`. Key order, row order and whitespace do not change it. A file whose data does not match its checksum is rejected.
+- The data includes soft-deleted records, so Merge carries deletions across. Snapshots are not included.
+- API keys are excluded unless the user ticks “include secrets”. They are the settings whose key starts with `secret.`. Restoring a backup without secrets keeps the device's own API keys.
 
 **Restore flow**
 
 1. Pick a file or a snapshot.
 2. The app shows a preview: counts of tasks, projects and labels, plus the backup date.
-3. The user chooses **Replace everything** or **Merge**. Merge matches records by `id` and keeps the one with the newer `updatedAt`.
+3. The user chooses **Replace everything** or **Merge**. Merge matches records by `id` and keeps the one with the newer `updatedAt`; on a tie it keeps the local record. Settings keep their local values and gain only the keys the device does not have.
 4. A snapshot of the current data is taken first, so the restore itself can be undone.
 
 **Importers**
