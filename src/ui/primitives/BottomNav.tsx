@@ -1,5 +1,6 @@
 import type { ComponentType } from 'preact';
-import { Link, useRoute } from 'wouter-preact';
+import { Link, useLocation, useRoute } from 'wouter-preact';
+import { goToRoot } from '@/shared/sub-screen';
 import styles from './BottomNav.module.css';
 
 export interface BottomNavItem {
@@ -10,9 +11,18 @@ export interface BottomNavItem {
 
 function NavLink({ href, label, Icon }: BottomNavItem) {
   const [active] = useRoute(href);
+  const [, navigate] = useLocation();
   // Tabs replace the history entry, so Back never walks through earlier tabs (spec §10).
   return (
-    <Link href={href} replace className={styles.link} aria-current={active ? 'page' : undefined}>
+    <Link
+      href={href}
+      className={styles.link}
+      aria-current={active ? 'page' : undefined}
+      onClick={(event) => {
+        event.preventDefault();
+        goToRoot(href, navigate);
+      }}
+    >
       <Icon />
       <span>{label}</span>
     </Link>

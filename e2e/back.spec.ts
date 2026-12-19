@@ -50,3 +50,32 @@ test('Back from a deep-linked sheet closes it and stays in the app', async ({ pa
   await expect(page).toHaveURL(/\/inbox$/);
   await expect(page.getByRole('heading', { level: 1, name: 'Inbox' })).toBeVisible();
 });
+
+test('Back after leaving a sub-screen by a tab asks to exit', async ({ page }) => {
+  const exitPrompt = page.getByRole('dialog', { name: 'Exit Tempo?' });
+  await page.goto('./browse');
+  await page.getByRole('button', { name: 'Add project' }).click();
+  await page.getByRole('textbox', { name: 'Name' }).fill('Garden');
+  await page.getByRole('button', { name: 'Save' }).click();
+  await expect(page.getByRole('dialog')).toBeHidden();
+
+  // Back from a project returns to Browse.
+  await page.getByRole('link', { name: 'Garden' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Garden' })).toBeVisible();
+  await page.goBack();
+  await expect(page.getByRole('heading', { level: 1, name: 'Browse' })).toBeVisible();
+  await expect(exitPrompt).toBeHidden();
+
+  // A tab switch from a project or Settings drops it, so Back asks instead of going to Browse.
+  for (const link of ['Garden', 'Settings']) {
+    await page.getByRole('link', { name: link }).click();
+    await expect(page.getByRole('heading', { level: 1, name: link })).toBeVisible();
+    await page.getByRole('link', { name: 'Inbox' }).click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Inbox' })).toBeVisible();
+    await page.goBack();
+    await expect(exitPrompt).toBeVisible();
+    await expect(page).toHaveURL(/\/inbox$/);
+    await exitPrompt.getByRole('button', { name: 'Stay' }).click();
+    await page.getByRole('link', { name: 'Browse' }).click();
+  }
+});

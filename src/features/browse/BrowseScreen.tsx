@@ -4,6 +4,7 @@ import type { ProjectUseCases } from '@/application/usecases/projects';
 import type { Project, ProjectState } from '@/domain';
 import { t } from '@/shared/i18n';
 import { NEW, useSheetRoute } from '@/shared/sheet-route';
+import { subScreenState } from '@/shared/sub-screen';
 import { useWatch } from '@/shared/watch-signal';
 import { IconButton } from '@/ui/primitives/Button';
 import { EmptyState } from '@/ui/primitives/EmptyState';
@@ -47,7 +48,7 @@ export function BrowseScreen({ projects }: { projects: ProjectUseCases }) {
         ) : (
           list.value.map((project) => (
             <li key={project.id}>
-              <Link href={`/project/${project.id}`} className={styles.row}>
+              <Link href={`/project/${project.id}`} state={subScreenState()} className={styles.row}>
                 <ProjectMark color={project.color} emoji={project.emoji} />
                 <span className={styles.label}>{project.name}</span>
               </Link>
@@ -60,7 +61,7 @@ export function BrowseScreen({ projects }: { projects: ProjectUseCases }) {
       )}
       <ul className={styles.list} role="list">
         <li>
-          <Link href="/settings" className={styles.row}>
+          <Link href="/settings" state={subScreenState()} className={styles.row}>
             <SettingsIcon size={24} aria-hidden="true" />
             <span className={styles.label}>{t('browse.settings')}</span>
             <ChevronRightIcon size={20} aria-hidden="true" />

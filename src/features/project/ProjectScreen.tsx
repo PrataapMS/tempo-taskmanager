@@ -5,6 +5,7 @@ import type { TaskUseCases } from '@/application/usecases/tasks';
 import type { Id, Priority, Project, Task } from '@/domain';
 import { t } from '@/shared/i18n';
 import { NEW, useSheetRoute } from '@/shared/sheet-route';
+import { goToRoot } from '@/shared/sub-screen';
 import { useWatch } from '@/shared/watch-signal';
 import { Fab, IconButton } from '@/ui/primitives/Button';
 import { Chip } from '@/ui/primitives/Chip';
@@ -43,7 +44,7 @@ export function ProjectScreen({ id, projects, tasks }: ProjectScreenProps) {
   const gone = all.value !== undefined && !project;
   const sheetOpen = menu.value !== null || taskEditor.value !== null;
   useEffect(() => {
-    if (gone && seen.current && !sheetOpen) navigate('/browse', { replace: true });
+    if (gone && seen.current && !sheetOpen) goToRoot('/browse', navigate);
   }, [gone, sheetOpen, navigate]);
 
   // IndexedDB answers within a frame, so there is no skeleton for the project itself.
