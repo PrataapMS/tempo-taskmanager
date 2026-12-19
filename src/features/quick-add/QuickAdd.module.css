@@ -1,13 +1,18 @@
-/* Sits above the bottom bar, and leaves the corner the floating add button uses. */
+/* Fixed beside the floating add button (same edge and centre line), so it stays at the bottom on a short list. */
 .form {
-  position: sticky;
+  --edge: max(var(--space-4), calc((100vw - var(--size-content-max)) / 2 + var(--space-4)));
+
+  position: fixed;
   z-index: 1;
-  bottom: calc(var(--size-tap) + var(--space-4) + env(safe-area-inset-bottom));
+  right: calc(var(--edge) + var(--size-fab) + var(--space-3));
+  bottom: calc(
+    var(--size-tap) + var(--space-8) + (var(--size-fab) - var(--size-tap)) / 2 + env(safe-area-inset-bottom)
+  );
+  left: var(--edge);
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-  margin-right: calc(var(--size-fab) + var(--space-3));
-  padding: var(--space-2) 0;
+  padding-top: var(--space-2);
   background: var(--color-bg);
 }
 

@@ -1,4 +1,4 @@
-/* Room for the floating add button below the last row. */
+/* Room below the last row for the floating add button and the quick add bar with its notice line. */
 .content {
-  padding-bottom: calc(var(--size-fab) + var(--space-4));
+  padding-bottom: calc(var(--size-fab) + var(--size-tap) + var(--space-4));
 }
