@@ -2,6 +2,7 @@ import type {
   BackupRepository,
   BackupStore,
   Clock,
+  ErrorLog,
   Haptics,
   LabelRepository,
   ProjectRepository,
@@ -18,9 +19,11 @@ import {
 } from '@/infrastructure/db/repositories';
 import { createDexieSettingsRepository } from '@/infrastructure/db/settings-repository';
 import { TempoDb } from '@/infrastructure/db/tempo-db';
+import { captureGlobalErrors, createLocalErrorLog } from '@/infrastructure/platform/error-log';
 import { createStoragePersistence } from '@/infrastructure/platform/storage-persistence';
 import { webHaptics } from '@/infrastructure/platform/web-haptics';
 import { systemClock } from '@/infrastructure/time/system-clock';
+import { startTheme } from './theme';
 
 /** The only place that wires adapters to ports (spec §3). Tests pass fakes via overrides. */
 export interface Services {
@@ -34,6 +37,7 @@ export interface Services {
   haptics: Haptics;
   settings: SettingsRepository;
   storage: StoragePersistence;
+  errorLog: ErrorLog;
 }
 
 export function createServices(overrides: Partial<Services> = {}): Services {
@@ -50,5 +54,14 @@ export function createServices(overrides: Partial<Services> = {}): Services {
     haptics: overrides.haptics ?? webHaptics,
     settings: overrides.settings ?? createDexieSettingsRepository(db),
     storage: overrides.storage ?? createStoragePersistence(),
+    errorLog: overrides.errorLog ?? createLocalErrorLog(),
   };
+}
+
+/** Starts the app-wide side effects once, at boot. */
+export function startServices(services: Services): void {
+  captureGlobalErrors(services.errorLog, services.clock);
+  startTheme(services.settings);
+  // Spec §4: ask on first launch so the browser does not evict the data. Settings shows the result.
+  void services.storage.request();
 }

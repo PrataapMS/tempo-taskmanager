@@ -14,3 +14,4 @@ export type { Haptics } from './haptics';
 export type { SettingsRepository, Settings, SettingKey } from './settings-repository';
 export { parseSetting, settingSchemas } from './settings-repository';
 export type { StoragePersistence, PersistenceState } from './storage-persistence';
+export type { ErrorLog, ErrorEntry } from './error-log';
