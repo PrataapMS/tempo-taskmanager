@@ -23,7 +23,7 @@ export const aProject = (over: Partial<Project> = {}): Project => ({
   updatedAt: 0,
   rev: 0,
   name: 'Project',
-  color: 'blue',
+  color: 'sky',
   state: 'active',
   order: 'a0',
   ...over,
