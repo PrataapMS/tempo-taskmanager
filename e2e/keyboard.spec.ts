@@ -62,3 +62,34 @@ test('a sheet opened by keyboard traps focus, closes with Escape and returns foc
   await expect(dialog).toBeHidden();
   await expect(add).toBeFocused();
 });
+
+test('completing a task keeps focus in the list, and Undo returns it to the restored row', async ({
+  page,
+}) => {
+  await page.goto('./inbox');
+  for (const title of ['First', 'Second', 'Third']) {
+    await page.getByRole('button', { name: 'Add task' }).click();
+    await page.getByRole('textbox', { name: 'Title' }).fill(title);
+    await page.getByRole('button', { name: 'Save' }).click();
+    await expect(page.getByRole('dialog')).toBeHidden();
+    await expect(page.getByRole('button', { name: 'Add task' })).toBeFocused();
+  }
+  const open = page.getByRole('region', { name: 'To do' });
+  await expect(open.getByRole('checkbox')).toHaveCount(3);
+
+  await open.getByRole('checkbox', { name: 'Second' }).focus();
+  await page.keyboard.press('Space');
+  await expect(open.getByRole('checkbox', { name: 'Third' })).toBeFocused();
+
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect(open.getByRole('checkbox', { name: 'Second' })).toBeFocused();
+
+  await open.getByRole('checkbox', { name: 'Third' }).focus();
+  await page.keyboard.press('Space');
+  await expect(open.getByRole('checkbox', { name: 'Second' })).toBeFocused();
+
+  await open.getByRole('checkbox', { name: 'Second' }).click();
+  await expect(open.getByRole('checkbox', { name: 'First' })).toBeFocused();
+  await page.keyboard.press('Space');
+  await expect(page.getByRole('heading', { name: 'Inbox', level: 1 })).toBeFocused();
+});

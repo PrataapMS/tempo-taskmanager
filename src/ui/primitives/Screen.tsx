@@ -15,7 +15,9 @@ export function Screen({ title, leading, action, children }: ScreenProps) {
     <main className={styles.screen}>
       <header className={styles.header}>
         {leading}
-        <h1 className={styles.title}>{title}</h1>
+        <h1 className={styles.title} tabIndex={-1}>
+          {title}
+        </h1>
         {action}
       </header>
       {children}

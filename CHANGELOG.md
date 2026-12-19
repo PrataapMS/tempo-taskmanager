@@ -62,6 +62,8 @@
 
 ### Fixed
 
+- Completing a task no longer loses keyboard focus: it moves to the next row, and Undo returns it to the
+  restored row. A closing sheet no longer pulls focus back from where it has moved on.
 - The Move up and Move down buttons and the drag grip on task rows are now 48 by 48, side by side.
 - Code behind a disabled iteration flag is now left out of the production build.
 - Development tools no longer pull in vulnerable versions of tar, glob, minimatch or css-what. The

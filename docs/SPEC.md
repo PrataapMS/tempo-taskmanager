@@ -706,6 +706,7 @@ A fake `Clock` is injected everywhere, so no test depends on the real time.
 - Sheets trap focus, return it on close, and close with the system back action.
 - Text scales with the system setting up to 200%. Reduced motion is respected.
 - Every gesture has a visible alternative control.
+- Completing a task keeps keyboard focus in the list: it moves to the next row (the previous one at the end, the screen heading if the list is empty), and Undo puts it back on the restored row's checkbox.
 
 **Errors and observability**
 

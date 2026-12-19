@@ -3,6 +3,8 @@ import { cloneElement, toChildArray, type ComponentChildren, type RefObject, typ
 import { useEffect, useLayoutEffect, useReducer, useRef, useState } from 'preact/hooks';
 import Sortable from 'sortablejs';
 import { afterIdFor, type ReorderHandler } from './reorder';
+import { focusAfterRemoval } from './rowFocus';
+import { SNACKBAR_DURATION_MS } from './Snackbar';
 import { REORDER_HANDLE } from './TaskRow';
 import styles from './TaskList.module.css';
 
@@ -11,6 +13,13 @@ export const VIRTUALISE_ABOVE = 300;
 
 const ROW_ESTIMATE = 56; // --size-row; real heights are measured once a row is on screen
 const OVERSCAN = 10;
+
+/** Where focus goes back to when the user undoes a complete: the restored row's checkbox. */
+let restore: { id: string; until: number } | null = null;
+
+const focusLost = () => !document.activeElement || document.activeElement === document.body;
+const checkboxOf = (row: Element | null | undefined) =>
+  row?.querySelector<HTMLInputElement>('input[type="checkbox"]') ?? null;
 
 export interface TaskListProps {
   /** TaskRow items. Give each a `key`, so measured heights follow the task when the list reorders. */
@@ -21,6 +30,8 @@ export interface TaskListProps {
    */
   onReorder?: ReorderHandler;
 }
+
+const headingOfScreen = () => document.querySelector<HTMLElement>('main h1');
 
 /**
  * The `<ul>` of a ListGroup. Renders every row up to VIRTUALISE_ABOVE; beyond that only the rows near
@@ -40,6 +51,67 @@ export function TaskList({ children, onReorder }: TaskListProps) {
   const latest = useRef({ ids, onReorder });
   latest.current = { ids, onReorder };
 
+  const rowAt = (index: number) =>
+    windowed ? list.current?.querySelector(`[data-index="${index}"]`) : list.current?.children[index];
+
+  // Completing a row removes it, which drops focus; move it to the neighbour (spec §12). The heading is
+  // the fallback when the list is now empty. Undoing a complete puts focus back on the restored row.
+  const focused = useRef<{ id: string; done: boolean } | null>(null);
+  const previous = useRef<string[]>([]);
+  useEffect(() => {
+    const element = list.current;
+    if (!element) return;
+    const remember = (event: FocusEvent) => {
+      const item = (event.target as Element).closest('li');
+      if (item?.parentElement !== element) return;
+      const index = windowed ? Number(item.dataset['index']) : Array.from(element.children).indexOf(item);
+      const id = latest.current.ids[index];
+      if (id !== undefined) focused.current = { id, done: checkboxOf(item)?.checked ?? false };
+    };
+    const forget = (event: FocusEvent) => {
+      if (event.relatedTarget) focused.current = null; // focus went somewhere on purpose
+    };
+    element.addEventListener('focusin', remember);
+    element.addEventListener('focusout', forget);
+    return () => {
+      element.removeEventListener('focusin', remember);
+      element.removeEventListener('focusout', forget);
+    };
+  }, [windowed]);
+  useEffect(() => {
+    const before = previous.current;
+    previous.current = ids;
+    const gone = focused.current;
+    if (gone && before.includes(gone.id) && !ids.includes(gone.id)) {
+      focused.current = null;
+      if (focusLost()) {
+        if (!gone.done) restore = { id: gone.id, until: Date.now() + SNACKBAR_DURATION_MS };
+        const next = focusAfterRemoval(before, ids, gone.id);
+        (next === undefined ? headingOfScreen() : checkboxOf(rowAt(ids.indexOf(next))))?.focus();
+      }
+    }
+    if (restore && Date.now() < restore.until && ids.includes(restore.id) && !before.includes(restore.id)) {
+      const box = checkboxOf(rowAt(ids.indexOf(restore.id)));
+      if (box && !box.checked) {
+        restore = null;
+        box.focus();
+      }
+    }
+  });
+  // An emptied group unmounts with the list; focus is checked once the row is gone from the page.
+  useEffect(
+    () => () => {
+      const gone = focused.current;
+      if (!gone) return;
+      setTimeout(() => {
+        if (!focusLost()) return;
+        if (!gone.done) restore = { id: gone.id, until: Date.now() + SNACKBAR_DURATION_MS };
+        headingOfScreen()?.focus();
+      });
+    },
+    [],
+  );
+
   // Moving a row re-inserts its element, which drops focus; put it back on the same button.
   const refocus = useRef<{ id: string; at: number; button: 'up' | 'down' } | null>(null);
   useEffect(() => {
@@ -47,9 +119,7 @@ export function TaskList({ children, onReorder }: TaskListProps) {
     if (!pending || ids.indexOf(pending.id) === pending.at) return;
     refocus.current = null;
     const index = ids.indexOf(pending.id);
-    const row = windowed
-      ? list.current?.querySelector(`[data-index="${index}"]`)
-      : list.current?.children[index];
+    const row = rowAt(index);
     const buttons = row?.querySelectorAll<HTMLButtonElement>('[data-move]');
     const wanted = row?.querySelector<HTMLButtonElement>(`[data-move="${pending.button}"]`);
     (wanted && !wanted.disabled ? wanted : buttons?.[0])?.focus();

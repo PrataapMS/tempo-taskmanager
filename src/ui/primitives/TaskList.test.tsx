@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/preact';
+import { fireEvent, render, screen, waitFor } from '@testing-library/preact';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ListGroup } from './ListGroup';
 import { TaskRow } from './TaskRow';
@@ -84,6 +84,73 @@ describe('TaskList', () => {
       expect(document.querySelector('[data-reorder-handle]')).toBeNull();
       fireEvent.click(screen.getByRole('button', { name: 'Move Task 2 up' }));
       expect(onReorder).toHaveBeenCalledWith('t2', null);
+    });
+  });
+
+  describe('focus after complete', () => {
+    const open = (...ids: string[]) => (
+      <main>
+        <h1 tabIndex={-1}>Inbox</h1>
+        {ids.length > 0 && (
+          <ListGroup title="Open">
+            {ids.map((id) => (
+              <TaskRow key={id} title={id} done={false} onToggle={() => {}} />
+            ))}
+          </ListGroup>
+        )}
+      </main>
+    );
+    const focusRow = (name: string) => screen.getByRole('checkbox', { name }).focus();
+
+    it('moves to the next row, or the previous one at the end', () => {
+      const { rerender } = render(open('A', 'B', 'C'));
+      focusRow('B');
+      rerender(open('A', 'C'));
+      expect(screen.getByRole('checkbox', { name: 'C' })).toHaveFocus();
+      rerender(open('A'));
+      expect(screen.getByRole('checkbox', { name: 'A' })).toHaveFocus();
+    });
+
+    it('moves to the heading when the list empties', async () => {
+      const { rerender } = render(open('A'));
+      focusRow('A');
+      rerender(open());
+      await waitFor(() => expect(screen.getByRole('heading', { name: 'Inbox' })).toHaveFocus());
+    });
+
+    it('does not steal focus from elsewhere', () => {
+      const { rerender } = render(
+        <>
+          {open('A', 'B')}
+          <button type="button">Elsewhere</button>
+        </>,
+      );
+      focusRow('A');
+      screen.getByRole('button', { name: 'Elsewhere' }).focus();
+      rerender(
+        <>
+          {open('B')}
+          <button type="button">Elsewhere</button>
+        </>,
+      );
+      expect(screen.getByRole('button', { name: 'Elsewhere' })).toHaveFocus();
+    });
+
+    it('returns to the restored row after undo', () => {
+      const { rerender } = render(open('A', 'B'));
+      focusRow('A');
+      rerender(open('B'));
+      expect(screen.getByRole('checkbox', { name: 'B' })).toHaveFocus();
+      rerender(open('A', 'B'));
+      expect(screen.getByRole('checkbox', { name: 'A' })).toHaveFocus();
+    });
+
+    it('works in a windowed list', () => {
+      const ids = Array.from({ length: VIRTUALISE_ABOVE + 50 }, (_, i) => `T${i + 1}`);
+      const { rerender } = render(open(...ids));
+      focusRow('T2');
+      rerender(open(...ids.filter((id) => id !== 'T2')));
+      expect(screen.getByRole('checkbox', { name: 'T3' })).toHaveFocus();
     });
   });
 });
