@@ -1,4 +1,4 @@
-import Dexie, { type EntityTable } from 'dexie';
+import Dexie, { type Table } from 'dexie';
 import type { Block, Id, Label, Project, SavedFilter, Task } from '@/domain';
 
 export interface SnapshotRow {
@@ -20,13 +20,13 @@ export const DB_NAME = 'tempo';
  * with an explicit `.upgrade()` and a fixture test from the previous release.
  */
 export class TempoDb extends Dexie {
-  tasks!: EntityTable<Task, 'id'>;
-  blocks!: EntityTable<Block, 'id'>;
-  projects!: EntityTable<Project, 'id'>;
-  labels!: EntityTable<Label, 'id'>;
-  filters!: EntityTable<SavedFilter, 'id'>;
-  snapshots!: EntityTable<SnapshotRow, 'id'>;
-  settings!: EntityTable<SettingRow, 'key'>;
+  tasks!: Table<Task, Id>;
+  blocks!: Table<Block, Id>;
+  projects!: Table<Project, Id>;
+  labels!: Table<Label, Id>;
+  filters!: Table<SavedFilter, Id>;
+  snapshots!: Table<SnapshotRow, Id>;
+  settings!: Table<SettingRow, string>;
 
   constructor(name: string = DB_NAME) {
     super(name);
