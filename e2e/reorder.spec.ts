@@ -56,3 +56,49 @@ test('reorder Inbox tasks with the buttons and by dragging, and undo it', async 
 
   expect(errors).toEqual([]);
 });
+
+test('the reorder controls are at least 48 by 48', async ({ page }) => {
+  await page.goto('./inbox');
+  for (const title of ['Alpha', 'Bravo']) await addTask(page, title);
+  const row = page.getByRole('region', { name: 'To do' }).getByRole('listitem').first();
+  for (const target of [
+    row.getByRole('button', { name: 'Move Alpha up' }),
+    row.getByRole('button', { name: 'Move Alpha down' }),
+    row.locator('[data-reorder-handle]'),
+  ]) {
+    const box = (await target.boundingBox())!;
+    expect(box.width).toBeGreaterThanOrEqual(48);
+    expect(box.height).toBeGreaterThanOrEqual(48);
+  }
+  expect((await row.boundingBox())!.height).toBeLessThan(64);
+});
+
+test('drag the grip with a finger', async ({ page, context }) => {
+  await page.goto('./inbox');
+  for (const title of ['Alpha', 'Bravo', 'Charlie']) await addTask(page, title);
+  const rows = page.getByRole('region', { name: 'To do' }).getByRole('listitem');
+  await expect(rows).toHaveText([/Alpha/, /Bravo/, /Charlie/]);
+
+  const cdp = await context.newCDPSession(page);
+  const touch = (type: string, x?: number, y?: number) =>
+    cdp.send('Input.dispatchTouchEvent', {
+      type: type as 'touchStart',
+      touchPoints: x === undefined ? [] : [{ x, y: y! }],
+    });
+  const grip = (await rows.nth(0).locator('[data-reorder-handle]').boundingBox())!;
+  const last = (await rows.nth(2).boundingBox())!;
+  const x = grip.x + grip.width / 2;
+  const y = grip.y + grip.height / 2;
+  await touch('touchStart', x, y);
+  await page.waitForTimeout(100);
+  await touch('touchMove', x, y + 10);
+  for (let i = 1; i <= 15; i++) {
+    await touch('touchMove', x, y + 10 + ((last.y + last.height - 4 - y - 10) * i) / 15);
+    await page.waitForTimeout(16);
+  }
+  await touch('touchEnd');
+  await expect(rows).toHaveText([/Bravo/, /Charlie/, /Alpha/]);
+
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect(rows).toHaveText([/Alpha/, /Bravo/, /Charlie/]);
+});
