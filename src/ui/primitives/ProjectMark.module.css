@@ -1,0 +1,54 @@
+.mark {
+  --mark-color: var(--color-project-violet);
+
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--space-3);
+  height: var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--mark-color);
+}
+
+/* With an emoji: a ring in the project colour around it. */
+.emoji {
+  width: var(--space-8);
+  height: var(--space-8);
+  border: 2px solid var(--mark-color);
+  background: none;
+  font-size: 1.125rem;
+  line-height: 1;
+}
+
+.mark[data-color='violet'] {
+  --mark-color: var(--color-project-violet);
+}
+
+.mark[data-color='coral'] {
+  --mark-color: var(--color-project-coral);
+}
+
+.mark[data-color='mint'] {
+  --mark-color: var(--color-project-mint);
+}
+
+.mark[data-color='sky'] {
+  --mark-color: var(--color-project-sky);
+}
+
+.mark[data-color='pink'] {
+  --mark-color: var(--color-project-pink);
+}
+
+.mark[data-color='lime'] {
+  --mark-color: var(--color-project-lime);
+}
+
+.mark[data-color='amber'] {
+  --mark-color: var(--color-project-amber);
+}
+
+.mark[data-color='red'] {
+  --mark-color: var(--color-project-red);
+}

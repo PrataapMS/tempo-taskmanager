@@ -20,6 +20,16 @@
   --color-priority-2: var(--color-warning);
   --color-priority-3: light-dark(var(--p-sky-light), var(--p-sky-dark));
   --color-priority-4: var(--color-text-muted);
+
+  /* Project colours (spec §9): the accent palette, fixed per project whatever the app accent is. */
+  --color-project-violet: light-dark(var(--p-violet-light), var(--p-violet-dark));
+  --color-project-coral: light-dark(var(--p-coral-light), var(--p-coral-dark));
+  --color-project-mint: light-dark(var(--p-mint-light), var(--p-mint-dark));
+  --color-project-sky: light-dark(var(--p-sky-light), var(--p-sky-dark));
+  --color-project-pink: light-dark(var(--p-pink-light), var(--p-pink-dark));
+  --color-project-lime: light-dark(var(--p-lime-light), var(--p-lime-dark));
+  --color-project-amber: light-dark(var(--p-amber-light), var(--p-amber-dark));
+  --color-project-red: light-dark(var(--p-red-light), var(--p-red-dark));
   --color-scrim: color-mix(in srgb, var(--p-black) 55%, transparent); /* behind dialogs, not tested */
 }
 

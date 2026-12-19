@@ -58,6 +58,12 @@ describe.each(modes)('$name mode', ({ side, bg: bgOverride }) => {
     expect(contrast(onAccent, color), 'text on accent').toBeGreaterThanOrEqual(4.5);
   });
 
+  it.each(accents)('project colour %s passes 3:1 as an icon on every surface', (color) => {
+    for (const background of Object.values(backgrounds)) {
+      expect(contrast(token(semantic, `color-project-${color}`, side), background)).toBeGreaterThanOrEqual(3);
+    }
+  });
+
   it('priority P3 blue passes 3:1 as an icon on every surface', () => {
     for (const background of Object.values(backgrounds)) {
       expect(contrast(token(semantic, 'color-priority-3', side), background)).toBeGreaterThanOrEqual(3);

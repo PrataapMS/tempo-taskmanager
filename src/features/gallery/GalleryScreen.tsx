@@ -6,11 +6,13 @@ import { Button, Fab, IconButton } from '@/ui/primitives/Button';
 import { BottomSheet } from '@/ui/primitives/BottomSheet';
 import { Checkbox, type PriorityLevel } from '@/ui/primitives/Checkbox';
 import { Chip } from '@/ui/primitives/Chip';
+import { ColorPicker } from '@/ui/primitives/ColorPicker';
 import { Dialog } from '@/ui/primitives/Dialog';
 import { EmptyState } from '@/ui/primitives/EmptyState';
 import { AddIcon, CheckIcon, CloseIcon } from '@/ui/primitives/icons';
 import { ListGroup } from '@/ui/primitives/ListGroup';
 import { ProgressRing } from '@/ui/primitives/ProgressRing';
+import { ProjectMark } from '@/ui/primitives/ProjectMark';
 import { Screen } from '@/ui/primitives/Screen';
 import { SegmentedControl } from '@/ui/primitives/SegmentedControl';
 import { Skeleton, TaskRowSkeleton } from '@/ui/primitives/Skeleton';
@@ -52,6 +54,7 @@ export function GalleryScreen() {
   const [title, setTitle] = useState('');
   const [view, setView] = useState('list');
   const [pinned, setPinned] = useState(false);
+  const [color, setColor] = useState('violet');
   const [checks, setChecks] = useState<Record<PriorityLevel, boolean>>({
     1: false,
     2: true,
@@ -167,6 +170,19 @@ export function GalleryScreen() {
           value={view}
           onChange={setView}
         />
+      </Section>
+
+      <Section title="ColorPicker, ProjectMark">
+        <ColorPicker
+          label="Colour"
+          options={ACCENTS.map((value) => ({ value, label: value }))}
+          value={color}
+          onChange={setColor}
+        />
+        <div className={styles.row}>
+          <ProjectMark color={color} />
+          <ProjectMark color={color} emoji="🏠" />
+        </div>
       </Section>
 
       <Section title="Dialog, BottomSheet, Snackbar">
