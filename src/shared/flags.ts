@@ -21,3 +21,6 @@ export const flags = {
   ai: from(5),
   onboarding: from(7),
 } as const;
+
+/** Design system gallery at /gallery (spec §9): a developer tool, left out of production builds. */
+export const galleryEnabled: boolean = import.meta.env.DEV;
