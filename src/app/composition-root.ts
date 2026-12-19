@@ -11,6 +11,7 @@ import type {
   StoragePersistence,
   TaskRepository,
 } from '@/application/ports';
+import { createUndoManager, type UndoManager } from '@/application/undo';
 import { browserBackupStore } from '@/infrastructure/backup/browser-backup-store';
 import { createDexieBackupRepository } from '@/infrastructure/db/backup-repository';
 import {
@@ -42,6 +43,7 @@ export interface Services {
   storage: StoragePersistence;
   errorLog: ErrorLog;
   lifecycle: AppLifecycle;
+  undo: UndoManager;
 }
 
 export function createServices(overrides: Partial<Services> = {}): Services {
@@ -60,6 +62,7 @@ export function createServices(overrides: Partial<Services> = {}): Services {
     storage: overrides.storage ?? createStoragePersistence(),
     errorLog: overrides.errorLog ?? createLocalErrorLog(),
     lifecycle: overrides.lifecycle ?? createWebAppLifecycle(),
+    undo: overrides.undo ?? createUndoManager(),
   };
 }
 

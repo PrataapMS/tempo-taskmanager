@@ -2,6 +2,7 @@ import { orderBetween, type Id, type Priority, type Task } from '@/domain';
 import { newId } from '@/shared/ids';
 import { err, ok, type Result } from '@/shared/result';
 import type { Clock, Haptics, TaskQuery, TaskRepository, Unsubscribe } from '../ports';
+import type { UndoManager } from '../undo';
 
 /** The fields the task editor sets. Subtasks (#7) are added by their own use-case. */
 export interface TaskDraft {
@@ -31,9 +32,11 @@ export interface TaskDeps {
   tasks: TaskRepository;
   clock: Clock;
   haptics: Haptics;
+  /** Complete and delete register an undo here (spec §3, Command). */
+  undo?: UndoManager;
 }
 
-export function createTaskUseCases({ tasks, clock, haptics }: TaskDeps): TaskUseCases {
+export function createTaskUseCases({ tasks, clock, haptics, undo }: TaskDeps): TaskUseCases {
   const live = async (id: Id) => {
     const task = await tasks.get(id);
     return task && task.deletedAt === undefined ? task : undefined;
@@ -59,7 +62,7 @@ export function createTaskUseCases({ tasks, clock, haptics }: TaskDeps): TaskUse
     return out;
   };
 
-  return {
+  const uc: TaskUseCases = {
     watch: (q, cb) => tasks.watch(q, cb),
     get: live,
 
@@ -100,7 +103,11 @@ export function createTaskUseCases({ tasks, clock, haptics }: TaskDeps): TaskUse
       if (!task) return err('not-found');
       if (task.status === 'done') return ok(task);
       haptics.tick(); // spec §9: completing gives a small haptic tick
-      return write({ ...task, status: 'done', completedAt: clock.now() });
+      const result = await write({ ...task, status: 'done', completedAt: clock.now() });
+      if (result.ok) {
+        undo?.push({ kind: 'task.completed', undo: async () => void (await uc.uncomplete(id)) });
+      }
+      return result;
     },
 
     async uncomplete(id) {
@@ -110,7 +117,11 @@ export function createTaskUseCases({ tasks, clock, haptics }: TaskDeps): TaskUse
       return write({ ...task, status: 'open', completedAt: undefined });
     },
 
-    remove: (id) => tasks.softDelete(id),
+    async remove(id) {
+      if (!(await live(id))) return;
+      await tasks.softDelete(id);
+      undo?.push({ kind: 'task.deleted', undo: async () => void (await uc.restore(id)) });
+    },
 
     async restore(id) {
       const task = await tasks.get(id);
@@ -118,4 +129,5 @@ export function createTaskUseCases({ tasks, clock, haptics }: TaskDeps): TaskUse
       return write({ ...task, deletedAt: undefined });
     },
   };
+  return uc;
 }

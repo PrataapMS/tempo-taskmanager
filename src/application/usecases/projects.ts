@@ -9,6 +9,7 @@ import {
 import { newId } from '@/shared/ids';
 import { err, ok, type Result } from '@/shared/result';
 import type { Clock, ProjectQuery, ProjectRepository, TaskRepository, Unsubscribe } from '../ports';
+import type { UndoManager } from '../undo';
 
 /** The fields the project editor sets. `color` is one of PROJECT_COLORS. */
 export interface ProjectDraft {
@@ -41,6 +42,8 @@ export interface ProjectDeps {
   projects: ProjectRepository;
   tasks: TaskRepository;
   clock: Clock;
+  /** Move and remove register an undo here (spec §3, Command). */
+  undo?: UndoManager;
 }
 
 // Keeps the first user-perceived character, so a flag or a family emoji stays whole.
@@ -49,7 +52,7 @@ const firstGrapheme = (text: string): string | undefined => {
   return first?.segment;
 };
 
-export function createProjectUseCases({ projects, tasks, clock }: ProjectDeps): ProjectUseCases {
+export function createProjectUseCases({ projects, tasks, clock, undo }: ProjectDeps): ProjectUseCases {
   const live = async (id: Id) => {
     const project = await projects.get(id);
     return project && project.deletedAt === undefined ? project : undefined;
@@ -76,7 +79,7 @@ export function createProjectUseCases({ projects, tasks, clock }: ProjectDeps): 
     return write({ ...project, state });
   };
 
-  return {
+  const uc: ProjectUseCases = {
     watch: (q, cb) => projects.watch(q, cb),
     get: live,
 
@@ -120,8 +123,18 @@ export function createProjectUseCases({ projects, tasks, clock }: ProjectDeps): 
       const before = others[at - 1]?.order ?? null;
       const after = others[at]?.order ?? null;
       // Two records can share a key (fractional keys are not unique); then order by id breaks the tie.
-      if (before !== null && before === after) return write({ ...project, order: before });
-      return write({ ...project, order: orderBetween(before, after) });
+      const order = before !== null && before === after ? before : orderBetween(before, after);
+      const result = await write({ ...project, order });
+      if (result.ok) {
+        undo?.push({
+          kind: 'project.moved',
+          undo: async () => {
+            const current = await live(id);
+            if (current) await write({ ...current, order: project.order });
+          },
+        });
+      }
+      return result;
     },
 
     async remove(id) {
@@ -134,6 +147,7 @@ export function createProjectUseCases({ projects, tasks, clock }: ProjectDeps): 
         await tasks.save({ ...task, deletedAt });
       }
       await projects.save({ ...project, deletedAt });
+      undo?.push({ kind: 'project.deleted', undo: async () => void (await uc.restore(id)) });
     },
 
     async restore(id) {
@@ -147,4 +161,5 @@ export function createProjectUseCases({ projects, tasks, clock }: ProjectDeps): 
       return write({ ...project, deletedAt: undefined });
     },
   };
+  return uc;
 }

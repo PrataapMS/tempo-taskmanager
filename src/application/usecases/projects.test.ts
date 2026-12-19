@@ -6,13 +6,15 @@ import {
   createInMemoryProjectRepository,
   createInMemoryTaskRepository,
 } from '../../../tests/support/in-memory-repositories';
+import { createUndoManager } from '../undo';
 import { createProjectUseCases } from './projects';
 
 function setup(seed: { projects?: Project[]; tasks?: Task[] } = {}) {
   const clock = new FakeClock(1000);
   const projects = createInMemoryProjectRepository(clock, seed.projects);
   const tasks = createInMemoryTaskRepository(clock, seed.tasks);
-  return { clock, projects, tasks, uc: createProjectUseCases({ projects, tasks, clock }) };
+  const undo = createUndoManager();
+  return { clock, projects, tasks, undo, uc: createProjectUseCases({ projects, tasks, clock, undo }) };
 }
 
 const unwrap = <T>(r: { ok: true; value: T } | { ok: false; error: unknown }): T => {
@@ -105,6 +107,27 @@ describe('project use-cases', () => {
     expect(await uc.get(project.id)).toMatchObject({ id: project.id });
     expect((await tasks.list({ projectId: project.id })).map((t) => t.title)).toEqual(['Open']);
     expect((await tasks.get(earlier.id))?.deletedAt).toBe(500);
+  });
+
+  it('undoes a reorder', async () => {
+    const a = aProject({ name: 'A', order: 'a0' });
+    const b = aProject({ name: 'B', order: 'a1' });
+    const c = aProject({ name: 'C', order: 'a2' });
+    const { uc, undo } = setup({ projects: [a, b, c] });
+    unwrap(await uc.move(c.id, null));
+    expect(await names(uc)).toEqual(['C', 'A', 'B']);
+    await undo.undo();
+    expect(await names(uc)).toEqual(['A', 'B', 'C']);
+  });
+
+  it('undoes a project delete, with its tasks', async () => {
+    const project = aProject();
+    const task = aTask({ projectId: project.id });
+    const { uc, tasks, undo } = setup({ projects: [project], tasks: [task] });
+    await uc.remove(project.id);
+    await undo.undo();
+    expect(await uc.get(project.id)).toMatchObject({ id: project.id });
+    expect((await tasks.get(task.id))?.deletedAt).toBeUndefined();
   });
 
   it('reports a missing project', async () => {

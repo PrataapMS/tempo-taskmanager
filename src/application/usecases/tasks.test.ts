@@ -3,13 +3,15 @@ import type { Task } from '@/domain';
 import { aTask } from '../../../tests/support/builders';
 import { FakeClock } from '../../../tests/support/fake-clock';
 import { createInMemoryTaskRepository } from '../../../tests/support/in-memory-repositories';
+import { createUndoManager } from '../undo';
 import { createTaskUseCases } from './tasks';
 
 function setup(seed: Task[] = []) {
   const clock = new FakeClock(1000);
   const repo = createInMemoryTaskRepository(clock, seed);
   const haptics = { tick: vi.fn() };
-  return { clock, repo, haptics, uc: createTaskUseCases({ tasks: repo, clock, haptics }) };
+  const undo = createUndoManager();
+  return { clock, repo, haptics, undo, uc: createTaskUseCases({ tasks: repo, clock, haptics, undo }) };
 }
 
 const unwrap = <T>(r: { ok: true; value: T } | { ok: false; error: unknown }): T => {
@@ -90,6 +92,33 @@ describe('task use-cases', () => {
     expect(await uc.complete(existing.id)).toEqual({ ok: false, error: 'not-found' });
     unwrap(await uc.restore(existing.id));
     expect(await uc.get(existing.id)).toMatchObject({ id: existing.id, deletedAt: undefined });
+  });
+
+  it('undoes a completion', async () => {
+    const existing = aTask();
+    const { uc, undo } = setup([existing]);
+    unwrap(await uc.complete(existing.id));
+    await undo.undo();
+    expect(await uc.get(existing.id)).toMatchObject({ status: 'open', completedAt: undefined });
+  });
+
+  it('undoes a delete', async () => {
+    const existing = aTask();
+    const { uc, undo } = setup([existing]);
+    await uc.remove(existing.id);
+    await undo.undo();
+    expect(await uc.get(existing.id)).toMatchObject({ id: existing.id });
+  });
+
+  it('offers no undo for what did not change', async () => {
+    const done = aTask({ status: 'done' });
+    const { uc, undo } = setup([done]);
+    const seen: (string | undefined)[] = [];
+    undo.watch((latest) => seen.push(latest?.kind));
+    await uc.complete(done.id);
+    await uc.remove('nope');
+    await uc.uncomplete(done.id);
+    expect(seen).toEqual([undefined]);
   });
 
   it('reports a missing task', async () => {
