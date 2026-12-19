@@ -27,7 +27,10 @@ export function useModal(open: boolean, onClose: () => void) {
   function restoreFocus() {
     const target = returnFocus.current;
     returnFocus.current = null;
-    if (target?.isConnected) target.focus();
+    // The browser fires `close` a frame late; by then focus may have moved on and must stay there.
+    const active = document.activeElement;
+    const stranded = !active || active === document.body || ref.current?.contains(active);
+    if (target?.isConnected && stranded) target.focus();
   }
 
   return {
